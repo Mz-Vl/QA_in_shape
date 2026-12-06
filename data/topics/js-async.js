@@ -769,6 +769,43 @@
                 hint: "Що повертає колбек у фігурних дужках без `return`?",
                 explanation: ["Наступний `then` отримує те, що повернув попередній. Без `return` це `undefined`, і ланцюжок не чекає на `getOrders`."],
                 refs: [R.usingPromises]
+            },
+            // =========================================================
+            // Put in order
+            // =========================================================
+            {
+                id: "o-001", type: "order", level: "basic", category: "Event loop · вивід",
+                task: "У якому порядку виведуться рядки?",
+                snippet: "console.log('script start');\nsetTimeout(() => console.log('timeout'), 0);\nPromise.resolve()\n  .then(() => console.log('promise 1'))\n  .then(() => console.log('promise 2'));\nconsole.log('script end');",
+                runnable: true, code: true,
+                steps: ["script start", "script end", "promise 1", "promise 2", "timeout"],
+                hint: "Синхронний код → усі мікрозадачі → макрозадача.",
+                explanation: ["Обидва `then` — мікрозадачі: другий стає в чергу після першого, але все одно раніше за таймер."],
+                refs: [R.eventLoop, R.microtasks]
+            },
+            {
+                id: "o-002", type: "order", level: "advanced", category: "await · вивід",
+                task: "У якому порядку виведуться рядки?",
+                snippet: "async function main() {\n  console.log('main start');\n  await null;\n  console.log('main after await');\n}\nsetTimeout(() => console.log('timeout'), 0);\nmain();\nqueueMicrotask(() => console.log('microtask'));\nconsole.log('sync end');",
+                runnable: true, code: true,
+                steps: ["main start", "sync end", "main after await", "microtask", "timeout"],
+                hint: "Продовження після `await` стає в чергу мікрозадач раніше, ніж `queueMicrotask`.",
+                explanation: ["До `await` функція синхронна. Продовження потрапляє в чергу мікрозадач у момент `await`, тобто раніше за `queueMicrotask`. Таймер — останній."],
+                refs: [R.await, R.microtasks]
+            },
+            {
+                id: "o-003", type: "order", level: "basic", category: "Event loop · етапи",
+                task: "Розстав етапи одного «оберту» event loop.",
+                steps: [
+                    "Виконати синхронний код до кінця (стек порожній)",
+                    "Виконати всі мікрозадачі: then, продовження після await",
+                    "Браузер може перемалювати сторінку",
+                    "Взяти одну макрозадачу: таймер, подію, I/O",
+                    "Знову виконати всі мікрозадачі, що з'явились"
+                ],
+                hint: "Мікрозадачі виконуються після кожної макрозадачі — до кінця черги.",
+                explanation: ["Тому нескінченний ланцюжок мікрозадач «заморожує» сторінку: до перемальовування й таймерів справа не доходить."],
+                refs: [R.eventLoop]
             }
         ]
     });

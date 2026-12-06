@@ -15,10 +15,10 @@ import { registry, groups, topics, readyTopics, plannedTopics, ROOT, plain, type
 import { loadQS } from '../helpers/qs';
 
 const { QS } = loadQS();
-const KINDS = ['mc', 'write', 'bug', 'flash'] as const;
+const KINDS = ['mc', 'write', 'bug', 'order', 'flash'] as const;
 /** Every ready topic must have these; other kinds are optional. */
 const REQUIRED_KINDS = ['mc', 'write', 'flash'] as const;
-const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', bug: 'b', flash: 'f' };
+const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', bug: 'b', order: 'o', flash: 'f' };
 const BUG_LANGS = ['ts', 'js', 'http', 'text'];
 const LANGS = ['ts', 'js', 'sql', 'bash', 'http', 'text', 'list'];
 const BLANK = '{{blank}}';
@@ -304,6 +304,29 @@ for (const entry of readyTopics) {
             const first = bugs.filter(b => b.bug === 1).length;
             expect(last / bugs.length, `bug on the last line in ${last} of ${bugs.length}`).toBeLessThanOrEqual(0.4);
             expect(first / bugs.length, `bug on the first line in ${first} of ${bugs.length}`).toBeLessThanOrEqual(0.4);
+        });
+
+        // ---------- order ----------
+        const orders = topic.items.filter((i): i is Extract<Item, { type: 'order' }> => i.type === 'order');
+
+        test('order: 4–8 distinct steps, a task and a hint', () => {
+            for (const o of orders) {
+                expect(isText(o.task) && isText(o.hint), `${o.id}: task and hint`).toBe(true);
+                // Fewer than 4 is guessable; more than 8 is a chore on a phone.
+                expect(o.steps.length, `${o.id}: number of steps`).toBeGreaterThanOrEqual(4);
+                expect(o.steps.length, `${o.id}: number of steps`).toBeLessThanOrEqual(8);
+                o.steps.forEach((st, i) => expect(isText(st), `${o.id}: step ${i}`).toBe(true));
+                // Two equal steps would make two orders "right" while only one is accepted.
+                expect(new Set(o.steps.map(plain)).size, `${o.id}: duplicate steps`).toBe(o.steps.length);
+                expectBlocks(o.explanation, `${o.id} explanation`);
+            }
+        });
+
+        test('order: "in what order is this printed" matches the real output', async () => {
+            for (const o of orders.filter(x => x.runnable)) {
+                expect(isText(o.snippet), `${o.id}: runnable needs a snippet`).toBe(true);
+                expect(await runSnippet(o.snippet!), `${o.id}: steps vs real output`).toBe(o.steps.join(', '));
+            }
         });
 
         // ---------- flash ----------
