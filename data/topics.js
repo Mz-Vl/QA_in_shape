@@ -57,8 +57,8 @@ QS.TOPIC_GROUPS = [
         T('web-api', 'a11y', '♿', 'Accessibility', 'WCAG, ролі, accessible name і getByRole.', 'low'),
 
         // ---------- SQL ----------
-        T('sql', 'sql-basics', '🗄️', 'SQL: запити', 'SELECT, WHERE, JOIN, GROUP BY, HAVING.', 'medium'),
-        T('sql', 'sql-data-checks', '🔎', 'SQL: перевірка даних', 'Що перевірити в БД після дії: цілісність, дублікати, NULL.', 'medium'),
+        T('sql', 'sql-basics', '🗄️', 'SQL: запити', 'SELECT, WHERE, JOIN, GROUP BY, HAVING.', 'medium', 'ready'),
+        T('sql', 'sql-data-checks', '🔎', 'SQL: перевірка даних', 'Що перевірити в БД після дії: цілісність, дублікати, NULL.', 'medium', 'ready'),
 
         // ---------- JavaScript ----------
         T('js', 'js-async', '⏳', 'Async/await і event loop', 'Promise, async/await, Promise.all, обробка помилок, порядок виконання.', 'medium', 'ready'),

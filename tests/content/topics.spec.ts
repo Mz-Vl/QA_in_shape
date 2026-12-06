@@ -15,6 +15,7 @@ import { registry, groups, topics, readyTopics, plannedTopics, ROOT, plain, type
 import { loadQS } from '../helpers/qs';
 import { yamlProblems } from '../helpers/yaml-lint';
 import { shellProblems } from '../helpers/shell-lint';
+import { sqlProblems } from '../helpers/sql-lint';
 
 const { QS } = loadQS();
 const KINDS = ['mc', 'write', 'bug', 'order', 'report', 'review', 'flash'] as const;
@@ -22,7 +23,7 @@ const KINDS = ['mc', 'write', 'bug', 'order', 'report', 'review', 'flash'] as co
 const REQUIRED_KINDS = ['mc', 'write', 'flash'] as const;
 const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', bug: 'b', order: 'o', report: 'r', review: 'ai', flash: 'f' };
 const REPORT_FIELDS = ['title', 'env', 'steps', 'expected', 'actual', 'severity', 'priority', 'attachments'];
-const BUG_LANGS = ['ts', 'js', 'yaml', 'bash', 'http', 'text'];
+const BUG_LANGS = ['ts', 'js', 'yaml', 'bash', 'sql', 'http', 'text'];
 const LANGS = ['ts', 'js', 'sql', 'bash', 'http', 'text', 'list'];
 const BLANK = '{{blank}}';
 
@@ -72,7 +73,7 @@ function syntaxErrors(code: string): string[] {
 }
 
 /** Syntax checks per snippet language for code in "Find the bug" and "AI review". */
-const CODE_CHECKS: Record<string, (code: string) => string[]> = { ts: syntaxErrors, js: syntaxErrors, yaml: yamlProblems, bash: shellProblems };
+const CODE_CHECKS: Record<string, (code: string) => string[]> = { ts: syntaxErrors, js: syntaxErrors, yaml: yamlProblems, bash: shellProblems, sql: sqlProblems };
 
 /**
  * Runs a "what does it print" snippet in a fresh vm context and collects console.log lines.
@@ -309,7 +310,7 @@ for (const entry of readyTopics) {
             }
         });
 
-        test('bug: TS/JS/YAML/shell code parses before and after the fix', () => {
+        test('bug: TS/JS/YAML/shell/SQL code parses before and after the fix', () => {
             // The bug must be about meaning: a syntax error is found by the editor, not by reading.
             for (const b of bugs.filter(x => x.lang in CODE_CHECKS)) {
                 const check = CODE_CHECKS[b.lang];
@@ -366,7 +367,7 @@ for (const entry of readyTopics) {
         // ---------- review (AI) ----------
         const reviews = topic.items.filter((i): i is Extract<Item, { type: 'review' }> => i.type === 'review');
 
-        test('review: a prompt, code that parses (TS/JS/YAML/shell), and a valid issue list', () => {
+        test('review: a prompt, code that parses (TS/JS/YAML/shell/SQL), and a valid issue list', () => {
             for (const r of reviews) {
                 expect(isText(r.prompt), `${r.id}: prompt`).toBe(true);
                 expect(Object.keys(CODE_CHECKS), `${r.id}: lang`).toContain(r.lang);
