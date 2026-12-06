@@ -2,7 +2,7 @@
  * Kind "bug" — "Find the bug": a short test or piece of code with one buggy line.
  * Tap the line. Reading someone else's test (or an AI's) and spotting the flaw is a daily skill.
  *
- * Item: { id, type: 'bug', level, category, lang ('ts' | 'js' | 'http' | 'text'),
+ * Item: { id, type: 'bug', level, category, lang ('ts' | 'js' | 'yaml' | 'http' | 'text'),
  *         context?  — situation (the symptom: "the test is flaky", "passes even when the page is broken"),
  *         task?     — the question; defaults to "tap the line with the bug",
  *         code      — the code, one tappable line per line,
