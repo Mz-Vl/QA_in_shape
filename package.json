@@ -1,0 +1,19 @@
+{
+  "name": "qa-in-shape",
+  "private": true,
+  "description": "Personal daily trainer to keep QA and QA Automation skills in shape",
+  "scripts": {
+    "serve": "node scripts/serve.js",
+    "test": "playwright test",
+    "test:content": "playwright test --project=content --project=unit",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed --project=desktop-chrome",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

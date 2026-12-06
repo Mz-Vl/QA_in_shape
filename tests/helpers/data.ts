@@ -1,0 +1,55 @@
+/**
+ * Topic registry and topic data, loaded in Node the same way the browser loads them.
+ * Tests are driven by the data instead of hard-coded lists: a new topic or item
+ * is validated and exercised automatically.
+ */
+import fs from 'fs';
+import path from 'path';
+import { loadQS, ROOT } from './qs';
+
+export { ROOT };
+
+export type Demand = 'high' | 'medium' | 'low';
+export type RegistryEntry = { id: string; group: string; file: string; icon: string; title: string; description: string; demand: Demand; status: 'ready' | 'planned' };
+export type TopicGroup = { id: string; title: string; icon: string; description: string };
+export type Ref = { title: string; url: string };
+export type Option = { text: string; why: string };
+export type Block = string | { code: string } | { list: string[] } | { h: string };
+
+type Base = { id: string; level: 'basic' | 'advanced'; category: string; refs: Ref[] };
+export type McItem = Base & { type: 'mc'; scenario?: string; question: string; snippet?: string; codeOptions?: boolean; codeLang?: string; options: Option[]; answer: number; explanation: Block[] };
+export type WriteItem = Base & { type: 'write'; lang: string; context?: string; task: string; code?: string; accept: string[]; mistakes?: { match: string; example: string; say: string }[]; hint: string; explanation: Block[] };
+export type FlashItem = Base & { type: 'flash'; front: string; back: Block[]; keyPoints: string[] };
+export type Item = McItem | WriteItem | FlashItem;
+export type Topic = { id: string; sources: Ref[]; intro: { title: string; blocks: Block[] }[]; items: Item[] };
+
+function load() {
+    const { QS } = loadQS({ extra: ['data/topics.js'] });
+    const registry: RegistryEntry[] = QS.TOPIC_REGISTRY;
+    const ready = registry.filter(e => e.status === 'ready');
+    const { QS: withTopics } = loadQS({ extra: ['data/topics.js', ...ready.filter(e => fs.existsSync(path.join(ROOT, e.file))).map(e => e.file)] });
+    return { registry, groups: QS.TOPIC_GROUPS as TopicGroup[], topics: withTopics.topics as Record<string, Topic> };
+}
+
+export const { registry, groups, topics } = load();
+export const readyTopics = registry.filter(t => t.status === 'ready');
+export const plannedTopics = registry.filter(t => t.status === 'planned');
+
+/** Every item of every ready topic, with its topic id. */
+export const allItems = readyTopics.flatMap(t => (topics[t.id]?.items || []).map(item => ({ topicId: t.id, item })));
+
+export function findItem(topicId: string, itemId: string): Item {
+    const item = topics[topicId]?.items.find(i => i.id === itemId);
+    if (!item) throw new Error(`No item ${topicId}:${itemId} in the topic data`);
+    return item;
+}
+
+/** First topic that has items of the given kind (e2e tests pick their topic from the data). */
+export function topicWith(kind: Item['type']): string {
+    const t = readyTopics.find(e => topics[e.id]?.items.some(i => i.type === kind));
+    if (!t) throw new Error(`No ready topic has "${kind}" items`);
+    return t.id;
+}
+
+/** Text as the page shows it: the `code` and **bold** markers of topic data are rendered, not shown. */
+export const plain = (text: string) => text.replace(/`/g, '').replace(/\*\*/g, '');
