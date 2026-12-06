@@ -1,5 +1,5 @@
 /**
- * A small structural check for the YAML snippets in topic content (GitHub Actions workflows, compose files).
+ * A small structural check for the YAML snippets in topic content (GitHub Actions workflows, compose files, Maestro flows).
  * Not a full YAML parser: it catches what breaks a snippet in practice — tabs, odd indentation,
  * a line that is neither a mapping key nor a list item, and unbalanced quotes or brackets.
  * Block scalars (`run: |`) are skipped: their lines are free text.
@@ -23,6 +23,7 @@ export function yamlProblems(code: string): string[] {
             blockIndent = -1;
         }
         if (body === '' || body.startsWith('#')) return;
+        if (indent === 0 && body === '---') return; // document separator (Maestro flows: config, then commands)
         if (indent % 2 !== 0) problems.push(`line ${n}: indentation of ${indent} spaces is not a multiple of 2`);
 
         // Strip a leading list marker: "- key: value" and "- value" are both fine.
