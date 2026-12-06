@@ -61,7 +61,7 @@ QS.TOPIC_GROUPS = [
         T('sql', 'sql-data-checks', '🔎', 'SQL: перевірка даних', 'Що перевірити в БД після дії: цілісність, дублікати, NULL.', 'medium'),
 
         // ---------- JavaScript ----------
-        T('js', 'js-async', '⏳', 'Async/await і event loop', 'Promise, async/await, Promise.all, обробка помилок, порядок виконання.', 'medium'),
+        T('js', 'js-async', '⏳', 'Async/await і event loop', 'Promise, async/await, Promise.all, обробка помилок, порядок виконання.', 'medium', 'ready'),
         T('js', 'js-core', '🧩', 'Типи, scope, closures, this', 'Як JS насправді виконує твій код.', 'medium'),
         T('js', 'js-arrays-objects', '🧮', 'Масиви й об\'єкти', 'map, filter, reduce, destructuring, spread.', 'medium'),
         T('js', 'js-modules-errors', '📦', 'Модулі й помилки', 'ESM, try/catch, власні помилки.', 'low'),
@@ -71,7 +71,7 @@ QS.TOPIC_GROUPS = [
         T('ts', 'ts-advanced', '🧬', 'TypeScript: глибше', 'Generics, utility types, tsconfig для тестів.', 'low'),
 
         // ---------- Playwright ----------
-        T('playwright', 'pw-locators', '🎯', 'Локатори й assertions', 'getByRole, getByTestId, filter, chaining, web-first assertions, auto-waiting.', 'high'),
+        T('playwright', 'pw-locators', '🎯', 'Локатори й assertions', 'getByRole, getByTestId, filter, chaining, web-first assertions, auto-waiting.', 'high', 'ready'),
         T('playwright', 'pw-fixtures-pom', '🧰', 'Fixtures і Page Object', 'Власні fixtures, scope, Page Object Model.', 'high'),
         T('playwright', 'pw-config', '⚙️', 'Config і паралельність', 'projects, retries, workers, baseURL, шардинг.', 'high'),
         T('playwright', 'pw-network-api', '🌐', 'API, мережа й storageState', 'request, page.route, моки, авторизація через storageState.', 'high'),

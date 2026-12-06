@@ -17,7 +17,7 @@ export type Option = { text: string; why: string };
 export type Block = string | { code: string } | { list: string[] } | { h: string };
 
 type Base = { id: string; level: 'basic' | 'advanced'; category: string; refs: Ref[] };
-export type McItem = Base & { type: 'mc'; scenario?: string; question: string; snippet?: string; codeOptions?: boolean; codeLang?: string; options: Option[]; answer: number; explanation: Block[] };
+export type McItem = Base & { type: 'mc'; scenario?: string; question: string; snippet?: string; snippetLang?: string; runnable?: boolean; codeOptions?: boolean; codeLang?: string; options: Option[]; answer: number; explanation: Block[] };
 export type WriteItem = Base & { type: 'write'; lang: string; context?: string; task: string; code?: string; accept: string[]; mistakes?: { match: string; example: string; say: string }[]; hint: string; explanation: Block[] };
 export type FlashItem = Base & { type: 'flash'; front: string; back: Block[]; keyPoints: string[] };
 export type Item = McItem | WriteItem | FlashItem;

@@ -10,7 +10,8 @@ import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 import ts from 'typescript';
-import { registry, groups, topics, readyTopics, plannedTopics, ROOT, type Item, type Block, type Ref } from '../helpers/data';
+import vm from 'vm';
+import { registry, groups, topics, readyTopics, plannedTopics, ROOT, plain, type Item, type Block, type Ref } from '../helpers/data';
 import { loadQS } from '../helpers/qs';
 
 const { QS } = loadQS();
@@ -47,6 +48,25 @@ function syntaxErrors(code: string): string[] {
     const wrapped = `async function __snippet() {\n${code}\n}`;
     const out = ts.transpileModule(wrapped, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022 } });
     return (out.diagnostics || []).map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n'));
+}
+
+/**
+ * Runs a "what does it print" snippet in a fresh vm context and collects console.log lines.
+ * Real timers and promises are used, so the event-loop order is exactly what Node produces.
+ * A rejection the snippet leaves unhandled would surface as a test error, which is what we want.
+ */
+async function runSnippet(code: string): Promise<string> {
+    const lines: string[] = [];
+    const context = vm.createContext({
+        console: { log: (...args: unknown[]) => lines.push(args.map(String).join(' ')) },
+        // Promise and Error are NOT passed in: the context has its own, and `async` functions return
+        // the context's Promise, so a host Promise would break `instanceof Promise` in snippets.
+        setTimeout, clearTimeout, queueMicrotask
+    });
+    vm.runInContext(code, context, { timeout: 1000 });
+    // Snippets use timers of at most a few dozen milliseconds.
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return lines.join(', ');
 }
 
 // ---------------------------------------------------------------
@@ -169,8 +189,21 @@ for (const entry of readyTopics) {
         });
 
         test('mc: snippets parse', () => {
-            for (const q of mcs.filter(m => m.snippet && (m.codeLang === 'ts' || m.codeLang === 'js'))) {
+            for (const q of mcs.filter(m => m.snippet && (m.snippetLang === 'ts' || m.snippetLang === 'js'))) {
                 expect(syntaxErrors(q.snippet!), `${q.id}: snippet`).toEqual([]);
+            }
+        });
+
+        test('mc: "what does it print" answers match the real output', async () => {
+            // An event-loop question with a wrong "right" answer would teach the bug itself,
+            // so the snippet is executed and the correct option must equal what Node prints.
+            for (const q of mcs.filter(m => m.runnable)) {
+                expect(q.snippetLang, `${q.id}: runnable needs snippetLang js`).toBe('js');
+                const out = await runSnippet(q.snippet!);
+                expect(plain(q.options[q.answer].text), `${q.id}: correct option vs real output`).toBe(out);
+                q.options.forEach((o, i) => {
+                    if (i !== q.answer) expect(plain(o.text), `${q.id}: option ${i} equals the real output too`).not.toBe(out);
+                });
             }
         });
 
