@@ -1,5 +1,5 @@
 import { type Locator, expect } from '@playwright/test';
-import { findItem, type BugItem, type Item, type McItem, type OrderItem, type WriteItem } from '../helpers/data';
+import { findItem, type BugItem, type Item, type McItem, type OrderItem, type ReportItem, type WriteItem } from '../helpers/data';
 
 export type Result = 'correct' | 'partial' | 'wrong';
 
@@ -55,6 +55,11 @@ export class PracticeCard {
     readonly orderHint: Locator;
     readonly orderFeedback: Locator;
     readonly orderAnswer: Locator;
+    // report
+    readonly reportCard: Locator;
+    readonly reportCheck: Locator;
+    readonly reportFeedback: Locator;
+    readonly reportScore: Locator;
     // flash
     readonly flashFront: Locator;
     readonly flashReveal: Locator;
@@ -105,6 +110,11 @@ export class PracticeCard {
         this.orderFeedback = id('order-feedback');
         this.orderAnswer = id('order-answer');
 
+        this.reportCard = id('report-card');
+        this.reportCheck = id('report-check');
+        this.reportFeedback = id('report-feedback');
+        this.reportScore = id('report-score');
+
         this.flashFront = id('flash-front');
         this.flashReveal = id('flash-reveal');
         this.flashBack = id('flash-back');
@@ -138,6 +148,14 @@ export class PracticeCard {
 
     orderResult(pos: number) {
         return this.root.getByTestId(`order-result-${pos}`);
+    }
+
+    issue(i: number) {
+        return this.root.getByTestId(`issue-${i}`);
+    }
+
+    issueWhy(i: number) {
+        return this.root.getByTestId(`issue-why-${i}`);
     }
 
     rate(result: Result) {
@@ -200,6 +218,21 @@ export class PracticeCard {
         return { item: o, order };
     }
 
+    /**
+     * Ticks issues and checks. correct: exactly the real ones; partial: one slip (the first
+     * non-problem ticked too); wrong: everything flipped, which is at least two slips (an item
+     * always has a real issue and one that is not).
+     */
+    async answerReport(result: Result) {
+        const { item } = await this.current();
+        const r = item as ReportItem;
+        const extra = r.issues.findIndex(i => !i.real);
+        const ticks = r.issues.map((iss, i) => (result === 'wrong' ? !iss.real : iss.real || (result === 'partial' && i === extra)));
+        for (const [i, on] of ticks.entries()) if (on) await this.issue(i).click();
+        await this.reportCheck.click();
+        return { item: r, ticks };
+    }
+
     async rateFlash(result: Result) {
         await this.flashReveal.click();
         await this.rate(result).click();
@@ -222,6 +255,9 @@ export class PracticeCard {
                 break;
             case 'order':
                 await this.answerOrder(result !== 'wrong', { hint: result === 'partial' });
+                break;
+            case 'report':
+                await this.answerReport(result);
                 break;
             case 'flash':
                 await this.rateFlash(result);
