@@ -15,8 +15,11 @@ import { registry, groups, topics, readyTopics, plannedTopics, ROOT, plain, type
 import { loadQS } from '../helpers/qs';
 
 const { QS } = loadQS();
-const KINDS = ['mc', 'write', 'flash'] as const;
-const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', flash: 'f' };
+const KINDS = ['mc', 'write', 'bug', 'flash'] as const;
+/** Every ready topic must have these; other kinds are optional. */
+const REQUIRED_KINDS = ['mc', 'write', 'flash'] as const;
+const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', bug: 'b', flash: 'f' };
+const BUG_LANGS = ['ts', 'js', 'http', 'text'];
 const LANGS = ['ts', 'js', 'sql', 'bash', 'http', 'text', 'list'];
 const BLANK = '{{blank}}';
 
@@ -141,7 +144,7 @@ for (const entry of readyTopics) {
         });
 
         test('has every MVP practice mode', () => {
-            for (const kind of KINDS) expect(topic.items.some(i => i.type === kind), `no "${kind}" items`).toBe(true);
+            for (const kind of REQUIRED_KINDS) expect(topic.items.some(i => i.type === kind), `no "${kind}" items`).toBe(true);
         });
 
         // ---------- mc ----------
@@ -261,6 +264,46 @@ for (const entry of readyTopics) {
                     expect(syntaxErrors(code), `${w.id} with "${a}"`).toEqual([]);
                 }
             }
+        });
+
+        // ---------- bug ----------
+        const bugs = topic.items.filter((i): i is Extract<Item, { type: 'bug' }> => i.type === 'bug');
+
+        test('bug: complete data, the bug line exists and the fix changes it', () => {
+            for (const b of bugs) {
+                expect(BUG_LANGS, `${b.id}: lang`).toContain(b.lang);
+                expect(isText(b.code) && isText(b.fix) && isText(b.hint), `${b.id}: code, fix and hint`).toBe(true);
+                const lines = b.code.split('\n');
+                // Too short and the answer is a coin flip.
+                expect(lines.filter(l => l.trim()).length, `${b.id}: needs at least 4 non-empty lines`).toBeGreaterThanOrEqual(4);
+                expect(Number.isInteger(b.bug) && b.bug >= 1 && b.bug <= lines.length, `${b.id}: bug line out of range`).toBe(true);
+                expect(lines[b.bug - 1].trim(), `${b.id}: the bug line is empty (empty lines can't be tapped)`).not.toBe('');
+                expect(b.fix.trim(), `${b.id}: the fix must change the bug line`).not.toBe(lines[b.bug - 1].trim());
+                for (const n of Object.keys(b.notes || {})) {
+                    const line = Number(n);
+                    expect(Number.isInteger(line) && line >= 1 && line <= lines.length && line !== b.bug, `${b.id}: note for line ${n}`).toBe(true);
+                    expect(lines[line - 1].trim(), `${b.id}: note for an empty line ${n}`).not.toBe('');
+                }
+                expectBlocks(b.explanation, `${b.id} explanation`);
+            }
+        });
+
+        test('bug: TS/JS code parses before and after the fix', () => {
+            // The bug must be about meaning: a syntax error is found by the editor, not by reading.
+            for (const b of bugs.filter(x => x.lang === 'ts' || x.lang === 'js')) {
+                expect(syntaxErrors(b.code), `${b.id}: code`).toEqual([]);
+                const fixed = b.code.split('\n').map((l, i) => (i === b.bug - 1 ? b.fix : l)).join('\n');
+                expect(syntaxErrors(fixed), `${b.id}: code with the fix`).toEqual([]);
+            }
+        });
+
+        test('bug: the bug is not always in the same place', () => {
+            // If the bug were usually the last line, you'd learn to tap the last line.
+            if (bugs.length < 4) return;
+            const last = bugs.filter(b => b.bug === b.code.split('\n').length).length;
+            const first = bugs.filter(b => b.bug === 1).length;
+            expect(last / bugs.length, `bug on the last line in ${last} of ${bugs.length}`).toBeLessThanOrEqual(0.4);
+            expect(first / bugs.length, `bug on the first line in ${first} of ${bugs.length}`).toBeLessThanOrEqual(0.4);
         });
 
         // ---------- flash ----------

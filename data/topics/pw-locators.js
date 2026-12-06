@@ -782,6 +782,137 @@
                 ],
                 keyPoints: ["accessibility tree", "div замість button", "іконка без підпису", "звітувати, а не обходити"],
                 refs: [R.byRole, R.aria]
+            },
+            // =========================================================
+            // Find the bug
+            // =========================================================
+            {
+                id: "b-001", type: "bug", level: "basic", category: "Assertions · забутий await", lang: "ts",
+                context: "Тест завжди зелений, навіть коли повідомлення «Збережено» не з'являється.",
+                code: [
+                    "test('user saves profile', async ({ page }) => {",
+                    "  await page.goto('/profile');",
+                    "  await page.getByLabel('Імʼя').fill('Ann');",
+                    "  await page.getByRole('button', { name: 'Зберегти' }).click();",
+                    "  expect(page.getByText('Збережено')).toBeVisible();",
+                    "});"
+                ].join("\n"),
+                bug: 5,
+                fix: "  await expect(page.getByText('Збережено')).toBeVisible();",
+                notes: { 4: "Клік з `await` — правильно: Playwright сам дочекається, поки кнопка стане клікабельною." },
+                hint: "Чи всі асинхронні виклики дочекані?",
+                explanation: ["Web-first assertion повертає Promise. Без `await` тест закінчується раніше, ніж перевірка встигне впасти, — і він зелений завжди. Ловить ESLint `no-floating-promises`."],
+                refs: [R.locatorAssertions]
+            },
+            {
+                id: "b-002", type: "bug", level: "basic", category: "Очікування · фіксована пауза", lang: "ts",
+                context: "Тест іноді падає на CI, а локально проходить.",
+                code: [
+                    "test('report is generated', async ({ page }) => {",
+                    "  await page.goto('/reports');",
+                    "  await page.getByRole('button', { name: 'Згенерувати' }).click();",
+                    "  await page.waitForTimeout(3000);",
+                    "  await expect(page.getByTestId('report-status')).toHaveText('Готово');",
+                    "});"
+                ].join("\n"),
+                bug: 4,
+                fix: "  // removed: toHaveText on the next line retries until the text appears",
+                notes: { 5: "Web-first assertion: сама повторює перевірку, доки текст не з'явиться або не мине timeout." },
+                hint: "Який рядок робить тест залежним від швидкості машини?",
+                explanation: ["Фіксована пауза або замала (повільний CI → падіння), або завелика (марно витрачений час). `toHaveText` уже чекає. Якщо звіт генерується довше за 5 секунд — `toHaveText('Готово', { timeout: 15_000 })`."],
+                refs: [R.assertions, R.bestPractices]
+            },
+            {
+                id: "b-003", type: "bug", level: "basic", category: "Локатори · крихкий CSS", lang: "ts",
+                context: "Після редизайну картки товару тест упав, хоча кнопка «Купити» на місці.",
+                code: [
+                    "test('adds product to cart', async ({ page }) => {",
+                    "  await page.goto('/products/42');",
+                    "  await page.locator('div.card > div:nth-child(3) > button').click();",
+                    "  await expect(page.getByTestId('cart-count')).toHaveText('1');",
+                    "});"
+                ].join("\n"),
+                bug: 3,
+                fix: "  await page.getByRole('button', { name: 'Купити' }).click();",
+                notes: { 4: "`getByTestId` — стабільний локатор: test id не залежить від верстки." },
+                hint: "Який локатор прив'язаний до структури DOM, а не до того, що бачить користувач?",
+                explanation: ["Локатор за вкладеністю й `nth-child` ламається від будь-якої зміни верстки. `getByRole` з назвою описує елемент так, як його бачить користувач, і переживає редизайн."],
+                refs: [R.byRole, R.bestPractices]
+            },
+            {
+                id: "b-004", type: "bug", level: "basic", category: "Локатори · strict mode", lang: "ts",
+                context: "Тест падає з `strict mode violation: getByRole('button', { name: 'Видалити' }) resolved to 5 elements`.",
+                code: [
+                    "test('deletes the order of Ann', async ({ page }) => {",
+                    "  await page.goto('/orders');",
+                    "  const row = page.getByRole('row').filter({ hasText: 'Ann' });",
+                    "  await expect(row).toBeVisible();",
+                    "  await page.getByRole('button', { name: 'Видалити' }).click();",
+                    "  await expect(row).toBeHidden();",
+                    "});"
+                ].join("\n"),
+                bug: 5,
+                fix: "  await row.getByRole('button', { name: 'Видалити' }).click();",
+                notes: { 3: "Правильно: `filter({ hasText })` звужує список рядків до рядка з Ann." },
+                hint: "Кнопок «Видалити» стільки ж, скільки рядків. Від чого треба шукати?",
+                explanation: ["Локатор, знайдений від `page`, бачить усі кнопки таблиці. Ланцюжок `row.getByRole(...)` шукає лише всередині потрібного рядка."],
+                refs: [R.strict, R.filter]
+            },
+            {
+                id: "b-005", type: "bug", level: "advanced", category: "Assertions · знімок без повторів", lang: "ts",
+                context: "Тест падає приблизно в одному з десяти запусків: лічильник ще «0».",
+                code: [
+                    "test('cart counter updates', async ({ page }) => {",
+                    "  await page.goto('/products/42');",
+                    "  await page.getByRole('button', { name: 'Купити' }).click();",
+                    "  expect(await page.getByTestId('cart-count').textContent()).toBe('1');",
+                    "});"
+                ].join("\n"),
+                bug: 4,
+                fix: "  await expect(page.getByTestId('cart-count')).toHaveText('1');",
+                hint: "Який рядок перевіряє стан один раз і не чекає?",
+                explanation: ["`textContent()` бере знімок у момент виклику, а `toBe` порівнює його один раз. Якщо лічильник оновиться на 50 мс пізніше — падіння. `toHaveText` повторює перевірку до timeout."],
+                refs: [R.locatorAssertions, R.assertions]
+            },
+            {
+                id: "b-006", type: "bug", level: "advanced", category: "Assertions · кількість", lang: "ts",
+                context: "Сторінка тарифів вантажить картки з API. Тест іноді бачить 0 карток замість 3.",
+                code: [
+                    "test('shows three plans', async ({ page }) => {",
+                    "  await page.goto('/pricing');",
+                    "  const plans = page.getByTestId('plan-card');",
+                    "  expect(await plans.count()).toBe(3);",
+                    "  await expect(plans.first()).toContainText('Free');",
+                    "});"
+                ].join("\n"),
+                bug: 4,
+                fix: "  await expect(plans).toHaveCount(3);",
+                notes: { 3: "Локатор лінивий: тут ще нічого не шукається, тож і чекати нема чого." },
+                hint: "`count()` — це знімок чи перевірка з повторами?",
+                explanation: ["`count()` рахує елементи один раз, зараз. `toHaveCount(3)` чекає, поки їх стане три."],
+                refs: [R.locatorAssertions]
+            },
+            {
+                id: "b-007", type: "bug", level: "basic", category: "Запуск · test.only", lang: "ts",
+                context: "Локально з цілого файлу запускається лише один тест.",
+                code: [
+                    "test.describe('checkout', () => {",
+                    "  test('pays with card', async ({ page }) => {",
+                    "    await page.goto('/checkout');",
+                    "  });",
+                    "  test.only('pays with PayPal', async ({ page }) => {",
+                    "    await page.goto('/checkout?method=paypal');",
+                    "  });",
+                    "  test('shows total', async ({ page }) => {",
+                    "    await page.goto('/checkout');",
+                    "  });",
+                    "});"
+                ].join("\n"),
+                bug: 5,
+                fix: "  test('pays with PayPal', async ({ page }) => {",
+                hint: "Шукай слово, яке залишають після дебагу.",
+                explanation: ["`test.only` запускає лише позначені тести. Щоб він не потрапив у CI непоміченим, у конфігу ставлять `forbidOnly: !!process.env.CI`: тоді CI падає, якщо знайде `.only`."],
+                refs: [R.bestPractices]
             }
         ]
     });
