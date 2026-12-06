@@ -70,3 +70,28 @@ test('the answer survives a reload and is not counted twice', async ({ topic, pa
     const state = await storedProgress();
     expect(Object.values(state.days as Record<string, { answered: number }>)[0].answered).toBe(1);
 });
+
+test.describe('layout', () => {
+    /** The longest line of a task, to make overflow likely on a phone. */
+    const longest = (where: (b: BugItem) => boolean) => {
+        const all = Object.entries(topics).flatMap(([id, t]) => t.items.filter((i): i is BugItem => i.type === 'bug' && where(i)).map(b => ({ id, b })));
+        return all.sort((x, y) => Math.max(...y.b.code.split('\n').map(l => l.length)) - Math.max(...x.b.code.split('\n').map(l => l.length)))[0];
+    };
+
+    test('prose lines (lang "text") wrap instead of running off the screen', async ({ topic }) => {
+        const { id, b } = longest(i => i.lang === 'text');
+        await openWithQueue(topic, id, 'bug', [b.id]);
+        const practice = topic.practice('bug');
+        const overflow = await practice.bugCode.evaluate(el => el.scrollWidth - el.clientWidth);
+        expect(overflow, 'the text block must not need sideways scrolling').toBeLessThanOrEqual(1);
+    });
+
+    test('code lines keep their shape and scroll sideways when long', async ({ topic, page }) => {
+        test.skip((page.viewportSize()?.width ?? 1280) > 600, 'long code lines fit on a desktop screen');
+        const { id, b } = longest(i => i.lang !== 'text');
+        await openWithQueue(topic, id, 'bug', [b.id]);
+        const practice = topic.practice('bug');
+        const overflow = await practice.bugCode.evaluate(el => el.scrollWidth - el.clientWidth);
+        expect(overflow, 'a long code line scrolls rather than wraps').toBeGreaterThan(0);
+    });
+});
