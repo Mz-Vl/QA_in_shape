@@ -22,7 +22,9 @@ export type WriteItem = Base & { type: 'write'; lang: string; context?: string; 
 export type FlashItem = Base & { type: 'flash'; front: string; back: Block[]; keyPoints: string[] };
 export type BugItem = Base & { type: 'bug'; lang: string; context?: string; task?: string; code: string; bug: number; fix: string; notes?: Record<string, string>; hint: string; explanation: Block[] };
 export type OrderItem = Base & { type: 'order'; context?: string; task: string; snippet?: string; runnable?: boolean; code?: boolean; steps: string[]; hint: string; explanation: Block[] };
-export type Item = McItem | WriteItem | BugItem | OrderItem | FlashItem;
+export type ReportIssue = { text: string; real: boolean; why: string };
+export type ReportItem = Base & { type: 'report'; context?: string; task?: string; report: Record<string, string | string[] | undefined> & { title: string }; issues: ReportIssue[]; explanation: Block[] };
+export type Item = McItem | WriteItem | BugItem | OrderItem | ReportItem | FlashItem;
 export type Topic = { id: string; sources: Ref[]; intro: { title: string; blocks: Block[] }[]; items: Item[] };
 
 function load() {

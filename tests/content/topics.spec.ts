@@ -15,10 +15,11 @@ import { registry, groups, topics, readyTopics, plannedTopics, ROOT, plain, type
 import { loadQS } from '../helpers/qs';
 
 const { QS } = loadQS();
-const KINDS = ['mc', 'write', 'bug', 'order', 'flash'] as const;
+const KINDS = ['mc', 'write', 'bug', 'order', 'report', 'flash'] as const;
 /** Every ready topic must have these; other kinds are optional. */
 const REQUIRED_KINDS = ['mc', 'write', 'flash'] as const;
-const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', bug: 'b', order: 'o', flash: 'f' };
+const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', bug: 'b', order: 'o', report: 'r', flash: 'f' };
+const REPORT_FIELDS = ['title', 'env', 'steps', 'expected', 'actual', 'severity', 'priority', 'attachments'];
 const BUG_LANGS = ['ts', 'js', 'http', 'text'];
 const LANGS = ['ts', 'js', 'sql', 'bash', 'http', 'text', 'list'];
 const BLANK = '{{blank}}';
@@ -326,6 +327,28 @@ for (const entry of readyTopics) {
             for (const o of orders.filter(x => x.runnable)) {
                 expect(isText(o.snippet), `${o.id}: runnable needs a snippet`).toBe(true);
                 expect(await runSnippet(o.snippet!), `${o.id}: steps vs real output`).toBe(o.steps.join(', '));
+            }
+        });
+
+        // ---------- report ----------
+        const reports = topic.items.filter((i): i is Extract<Item, { type: 'report' }> => i.type === 'report');
+
+        test('report: known fields, 4–6 candidate issues, real and not real ones, each with a reason', () => {
+            for (const r of reports) {
+                expect(isText(r.report.title), `${r.id}: report title`).toBe(true);
+                for (const key of Object.keys(r.report)) expect(REPORT_FIELDS, `${r.id}: unknown report field "${key}"`).toContain(key);
+                if (r.report.steps !== undefined) expect(Array.isArray(r.report.steps), `${r.id}: steps must be a list`).toBe(true);
+                expect(r.issues.length, `${r.id}: number of issues`).toBeGreaterThanOrEqual(4);
+                expect(r.issues.length, `${r.id}: number of issues`).toBeLessThanOrEqual(6);
+                // All real or none real would make "tick everything" or "tick nothing" a winning strategy.
+                expect(r.issues.some(i => i.real), `${r.id}: needs at least one real issue`).toBe(true);
+                expect(r.issues.some(i => !i.real), `${r.id}: needs at least one issue that is not a problem`).toBe(true);
+                r.issues.forEach((iss, i) => {
+                    expect(isText(iss.text) && isText(iss.why), `${r.id}: issue ${i} text and why`).toBe(true);
+                    expect(typeof iss.real, `${r.id}: issue ${i} real`).toBe('boolean');
+                });
+                expect(new Set(r.issues.map(i => i.text)).size, `${r.id}: duplicate issues`).toBe(r.issues.length);
+                expectBlocks(r.explanation, `${r.id} explanation`);
             }
         });
 
