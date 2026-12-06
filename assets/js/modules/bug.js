@@ -2,7 +2,7 @@
  * Kind "bug" — "Find the bug": a short test or piece of code with one buggy line.
  * Tap the line. Reading someone else's test (or an AI's) and spotting the flaw is a daily skill.
  *
- * Item: { id, type: 'bug', level, category, lang ('ts' | 'js' | 'yaml' | 'http' | 'text'),
+ * Item: { id, type: 'bug', level, category, lang ('ts' | 'js' | 'yaml' | 'bash' | 'http' | 'text'),
  *         context?  — situation (the symptom: "the test is flaky", "passes even when the page is broken"),
  *         task?     — the question; defaults to "tap the line with the bug",
  *         code      — the code, one tappable line per line,
@@ -12,7 +12,7 @@
  *         hint, explanation: blocks, refs }
  *
  * Results: correct — the bug line on the first tap; partial — the same after the hint; wrong — another line.
- * Content tests check that `code` and the code with `fix` applied both parse (TS/JS): the bug is about
+ * Content tests check that `code` and the code with `fix` applied both parse (TS/JS, YAML and shell via their lint helpers): the bug is about
  * meaning, not syntax, because a syntax error is found by the editor, not by a reviewer.
  */
 (function (QS) {

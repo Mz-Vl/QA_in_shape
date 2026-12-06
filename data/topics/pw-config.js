@@ -462,7 +462,7 @@
                 refs: [R.projects]
             },
             {
-                id: "b-003", type: "bug", level: "advanced", category: "Шардинг · звіти", lang: "text",
+                id: "b-003", type: "bug", level: "advanced", category: "Шардинг · звіти", lang: "bash",
                 context: "Після шардингу на 4 машини в артефактах лише звіт однієї з них.",
                 code: [
                     "# each of 4 CI jobs runs:",
