@@ -81,7 +81,7 @@ QS.TOPIC_GROUPS = [
         T('playwright', 'pw-agents', '🤖', 'Playwright MCP і агенти', 'Що агент робить добре і де помиляється.', 'medium'),
 
         // ---------- CI/CD & test architecture ----------
-        T('ci-arch', 'github-actions', '🚀', 'GitHub Actions і CI', 'Workflow, matrix, шардинг, артефакти; Jenkins і GitLab як концепції.', 'high'),
+        T('ci-arch', 'github-actions', '🚀', 'GitHub Actions і CI', 'Workflow, matrix, шардинг, артефакти; Jenkins і GitLab як концепції.', 'high', 'ready'),
         T('ci-arch', 'test-strategy', '🔺', 'Стратегія тестування', 'Піраміда тестів, що автоматизувати, а що ні.', 'high'),
         T('ci-arch', 'test-architecture', '🏛️', 'Структура автотестів', 'Структура проєкту, test data, конфіги середовищ.', 'medium'),
         T('ci-arch', 'docker', '🐳', 'Docker для тестів', 'Запуск у контейнері, docker compose для залежностей.', 'medium'),

@@ -13,6 +13,7 @@ import ts from 'typescript';
 import vm from 'vm';
 import { registry, groups, topics, readyTopics, plannedTopics, ROOT, plain, type Item, type Block, type Ref } from '../helpers/data';
 import { loadQS } from '../helpers/qs';
+import { yamlProblems } from '../helpers/yaml-lint';
 
 const { QS } = loadQS();
 const KINDS = ['mc', 'write', 'bug', 'order', 'report', 'review', 'flash'] as const;
@@ -20,7 +21,7 @@ const KINDS = ['mc', 'write', 'bug', 'order', 'report', 'review', 'flash'] as co
 const REQUIRED_KINDS = ['mc', 'write', 'flash'] as const;
 const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', bug: 'b', order: 'o', report: 'r', review: 'ai', flash: 'f' };
 const REPORT_FIELDS = ['title', 'env', 'steps', 'expected', 'actual', 'severity', 'priority', 'attachments'];
-const BUG_LANGS = ['ts', 'js', 'http', 'text'];
+const BUG_LANGS = ['ts', 'js', 'yaml', 'http', 'text'];
 const LANGS = ['ts', 'js', 'sql', 'bash', 'http', 'text', 'list'];
 const BLANK = '{{blank}}';
 
@@ -304,12 +305,13 @@ for (const entry of readyTopics) {
             }
         });
 
-        test('bug: TS/JS code parses before and after the fix', () => {
+        test('bug: TS/JS/YAML code parses before and after the fix', () => {
             // The bug must be about meaning: a syntax error is found by the editor, not by reading.
-            for (const b of bugs.filter(x => x.lang === 'ts' || x.lang === 'js')) {
-                expect(syntaxErrors(b.code), `${b.id}: code`).toEqual([]);
+            for (const b of bugs.filter(x => ['ts', 'js', 'yaml'].includes(x.lang))) {
+                const check = b.lang === 'yaml' ? yamlProblems : syntaxErrors;
+                expect(check(b.code), `${b.id}: code`).toEqual([]);
                 const fixed = b.code.split('\n').map((l, i) => (i === b.bug - 1 ? b.fix : l)).join('\n');
-                expect(syntaxErrors(fixed), `${b.id}: code with the fix`).toEqual([]);
+                expect(check(fixed), `${b.id}: code with the fix`).toEqual([]);
             }
         });
 
@@ -360,12 +362,12 @@ for (const entry of readyTopics) {
         // ---------- review (AI) ----------
         const reviews = topic.items.filter((i): i is Extract<Item, { type: 'review' }> => i.type === 'review');
 
-        test('review: a prompt, code that parses, and a valid issue list', () => {
+        test('review: a prompt, code that parses (TS/JS/YAML), and a valid issue list', () => {
             for (const r of reviews) {
                 expect(isText(r.prompt), `${r.id}: prompt`).toBe(true);
-                expect(['ts', 'js'], `${r.id}: lang`).toContain(r.lang);
+                expect(['ts', 'js', 'yaml'], `${r.id}: lang`).toContain(r.lang);
                 // Generated code that doesn't compile is caught by the editor; the training is about code that looks fine.
-                expect(syntaxErrors(r.code), `${r.id}: code`).toEqual([]);
+                expect(r.lang === 'yaml' ? yamlProblems(r.code) : syntaxErrors(r.code), `${r.id}: code`).toEqual([]);
                 expectIssues(r);
             }
         });
