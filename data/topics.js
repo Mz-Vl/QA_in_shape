@@ -107,7 +107,7 @@ QS.TOPIC_GROUPS = [
         T('ai', 'agents-mcp', '🕸️', 'Агенти й MCP', 'Агенти, skills і MCP як концепції.', 'medium'),
 
         // ---------- Interview ----------
-        T('interview', 'interview-playwright', '🎭', 'Скринінг Playwright', 'Типові питання технічного скринінгу й план сильної відповіді.', 'high'),
+        T('interview', 'interview-playwright', '🎭', 'Скринінг Playwright', 'Типові питання технічного скринінгу й план сильної відповіді.', 'high', 'ready'),
         T('interview', 'interview-general', '🎤', 'Типові QA-питання', 'Коротко й по суті: план відповіді на часті питання.', 'medium')
     ];
 })();
