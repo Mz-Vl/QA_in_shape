@@ -67,8 +67,8 @@ QS.TOPIC_GROUPS = [
         T('js', 'js-modules-errors', '📦', 'Модулі й помилки', 'ESM, try/catch, власні помилки.', 'low'),
 
         // ---------- TypeScript ----------
-        T('ts', 'ts-basics', '🟦', 'TypeScript: основи', 'Типи й інтерфейси, union і literal, type narrowing.', 'medium'),
-        T('ts', 'ts-advanced', '🧬', 'TypeScript: глибше', 'Generics, utility types, tsconfig для тестів.', 'low'),
+        T('ts', 'ts-basics', '🟦', 'TypeScript: основи', 'Типи й інтерфейси, union і literal, type narrowing.', 'medium', 'ready'),
+        T('ts', 'ts-advanced', '🧬', 'TypeScript: глибше', 'Generics, utility types, tsconfig для тестів.', 'low', 'ready'),
 
         // ---------- Playwright ----------
         T('playwright', 'pw-locators', '🎯', 'Локатори й assertions', 'getByRole, getByTestId, filter, chaining, web-first assertions, auto-waiting.', 'high', 'ready'),
