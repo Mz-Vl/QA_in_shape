@@ -72,7 +72,7 @@ QS.TOPIC_GROUPS = [
 
         // ---------- Playwright ----------
         T('playwright', 'pw-locators', '🎯', 'Локатори й assertions', 'getByRole, getByTestId, filter, chaining, web-first assertions, auto-waiting.', 'high', 'ready'),
-        T('playwright', 'pw-fixtures-pom', '🧰', 'Fixtures і Page Object', 'Власні fixtures, scope, Page Object Model.', 'high'),
+        T('playwright', 'pw-fixtures-pom', '🧰', 'Fixtures і Page Object', 'Власні fixtures, scope, Page Object Model.', 'high', 'ready'),
         T('playwright', 'pw-config', '⚙️', 'Config і паралельність', 'projects, retries, workers, baseURL, шардинг.', 'high'),
         T('playwright', 'pw-network-api', '🌐', 'API, мережа й storageState', 'request, page.route, моки, авторизація через storageState.', 'high'),
         T('playwright', 'pw-debug-flaky', '🐛', 'Дебаг і flaky-тести', 'Trace viewer, причини нестабільності, антипатерни.', 'high'),

@@ -24,7 +24,8 @@ export type BugItem = Base & { type: 'bug'; lang: string; context?: string; task
 export type OrderItem = Base & { type: 'order'; context?: string; task: string; snippet?: string; runnable?: boolean; code?: boolean; steps: string[]; hint: string; explanation: Block[] };
 export type ReportIssue = { text: string; real: boolean; why: string };
 export type ReportItem = Base & { type: 'report'; context?: string; task?: string; report: Record<string, string | string[] | undefined> & { title: string }; issues: ReportIssue[]; explanation: Block[] };
-export type Item = McItem | WriteItem | BugItem | OrderItem | ReportItem | FlashItem;
+export type ReviewItem = Base & { type: 'review'; context?: string; task?: string; lang: string; prompt: string; code: string; issues: ReportIssue[]; explanation: Block[] };
+export type Item = McItem | WriteItem | BugItem | OrderItem | ReportItem | ReviewItem | FlashItem;
 export type Topic = { id: string; sources: Ref[]; intro: { title: string; blocks: Block[] }[]; items: Item[] };
 
 function load() {
