@@ -1,0 +1,243 @@
+/**
+ * Content validation: runs in Node, no browser.
+ *
+ * Topic files are hand-written data, so these tests act as a schema and as a proofreader:
+ * they catch what a reviewer misses in a 900-line data file (a duplicate id, an answer index
+ * out of range, a "write" task whose own model answer would be rejected, a code snippet that
+ * doesn't even parse). Every check runs per topic and per item, so a failure names the exact item.
+ */
+import { test, expect } from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
+import ts from 'typescript';
+import { registry, groups, topics, readyTopics, plannedTopics, ROOT, type Item, type Block, type Ref } from '../helpers/data';
+import { loadQS } from '../helpers/qs';
+
+const { QS } = loadQS();
+const KINDS = ['mc', 'write', 'flash'] as const;
+const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', flash: 'f' };
+const LANGS = ['ts', 'js', 'sql', 'bash', 'http', 'text'];
+const BLANK = '{{blank}}';
+
+const isText = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+
+function expectBlocks(blocks: Block[], where: string) {
+    expect(Array.isArray(blocks) && blocks.length > 0, `${where}: needs at least one block`).toBe(true);
+    for (const b of blocks) {
+        const ok = isText(b) || (typeof b === 'object' && (isText((b as any).code) || isText((b as any).h) ||
+            (Array.isArray((b as any).list) && (b as any).list.length > 0 && (b as any).list.every(isText))));
+        expect(ok, `${where}: unknown or empty block ${JSON.stringify(b)}`).toBe(true);
+    }
+}
+
+function expectRefs(refs: Ref[], where: string) {
+    expect(Array.isArray(refs) && refs.length > 0, `${where}: needs a link to official documentation`).toBe(true);
+    for (const r of refs) {
+        expect(isText(r.title), `${where}: ref without a title`).toBe(true);
+        expect(r.url, `${where}: ref url must be https`).toMatch(/^https:\/\/[^\s]+$/);
+    }
+}
+
+/**
+ * Syntax check of a TS/JS fragment with the TypeScript parser.
+ * Only syntax: `page`, `request` and `expect` are not declared here, and that is fine.
+ * Wrapped in an async function so `await` in a fragment is valid.
+ */
+function syntaxErrors(code: string): string[] {
+    const wrapped = `async function __snippet() {\n${code}\n}`;
+    const out = ts.transpileModule(wrapped, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022 } });
+    return (out.diagnostics || []).map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n'));
+}
+
+// ---------------------------------------------------------------
+// Registry
+// ---------------------------------------------------------------
+test.describe('Registry', () => {
+    test('topic ids are unique', () => {
+        const ids = registry.map(t => t.id);
+        expect(ids.length).toBe(new Set(ids).size);
+    });
+
+    test('every topic belongs to a known group, and every group has topics', () => {
+        const groupIds = new Set(groups.map(g => g.id));
+        for (const t of registry) expect(groupIds.has(t.group), `${t.id}: unknown group "${t.group}"`).toBe(true);
+        for (const g of groups) expect(registry.some(t => t.group === g.id), `group ${g.id} has no topics`).toBe(true);
+    });
+
+    test('every entry has a title, description, icon, valid demand and status', () => {
+        for (const t of registry) {
+            expect(isText(t.title) && isText(t.description) && isText(t.icon), `${t.id}: missing text`).toBe(true);
+            expect(['high', 'medium', 'low'], `${t.id}: demand`).toContain(t.demand);
+            expect(['ready', 'planned'], `${t.id}: status`).toContain(t.status);
+            expect(t.file).toBe(`data/topics/${t.id}.js`);
+        }
+    });
+
+    test('every ready topic has a data file that registers the same id', () => {
+        expect(readyTopics.length).toBeGreaterThan(0);
+        for (const t of readyTopics) {
+            expect(fs.existsSync(path.join(ROOT, t.file)), `${t.file} is missing`).toBe(true);
+            expect(topics[t.id], `${t.file} did not register topic "${t.id}"`).toBeTruthy();
+        }
+    });
+
+    test('planned topics have no data file yet (otherwise mark them ready)', () => {
+        for (const t of plannedTopics) expect(fs.existsSync(path.join(ROOT, t.file)), `${t.file} exists but the topic is "planned"`).toBe(false);
+    });
+});
+
+// ---------------------------------------------------------------
+// Every ready topic
+// ---------------------------------------------------------------
+for (const entry of readyTopics) {
+    test.describe(`Topic ${entry.id}`, () => {
+        const topic = topics[entry.id];
+
+        test('has theory sections and official sources', () => {
+            expect(topic.intro.length).toBeGreaterThan(0);
+            topic.intro.forEach((s, i) => {
+                expect(isText(s.title), `intro[${i}] title`).toBe(true);
+                expectBlocks(s.blocks, `intro[${i}]`);
+            });
+            expectRefs(topic.sources, 'sources');
+        });
+
+        test('item ids are unique, stable-looking and match their kind', () => {
+            const ids = topic.items.map(i => i.id);
+            expect(ids.length).toBe(new Set(ids).size);
+            for (const item of topic.items) {
+                expect(KINDS as readonly string[], `${item.id}: unknown type "${item.type}"`).toContain(item.type);
+                // The prefix keeps ids readable and prevents clashes between kinds in the progress store.
+                expect(item.id, `${item.id}: id must look like ${ID_PREFIX[item.type]}-001`).toMatch(new RegExp(`^${ID_PREFIX[item.type]}-\\d{3}$`));
+            }
+        });
+
+        test('every item has a level, a category and documentation links', () => {
+            for (const item of topic.items) {
+                expect(['basic', 'advanced'], `${item.id}: level`).toContain(item.level);
+                expect(isText(item.category), `${item.id}: category`).toBe(true);
+                expectRefs(item.refs, item.id);
+            }
+        });
+
+        test('has every MVP practice mode', () => {
+            for (const kind of KINDS) expect(topic.items.some(i => i.type === kind), `no "${kind}" items`).toBe(true);
+        });
+
+        // ---------- mc ----------
+        const mcs = topic.items.filter((i): i is Extract<Item, { type: 'mc' }> => i.type === 'mc');
+
+        test('mc: four options, each with a reason, and a valid answer index', () => {
+            for (const q of mcs) {
+                expect(isText(q.question), `${q.id}: question`).toBe(true);
+                expect(q.options, `${q.id}: needs 4 options`).toHaveLength(4);
+                q.options.forEach((o, i) => {
+                    expect(isText(o.text), `${q.id}: option ${i} text`).toBe(true);
+                    // Explaining why the wrong options are wrong is half of the learning.
+                    expect(isText(o.why), `${q.id}: option ${i} needs a "why"`).toBe(true);
+                });
+                expect(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, `${q.id}: answer index`).toBe(true);
+                expect(new Set(q.options.map(o => o.text)).size, `${q.id}: duplicate options`).toBe(4);
+                expectBlocks(q.explanation, `${q.id} explanation`);
+            }
+        });
+
+        test('mc: the right answer is not always in the same position', () => {
+            // With a favourite position you learn the layout instead of the topic.
+            if (mcs.length < 8) return;
+            const counts = [0, 0, 0, 0];
+            mcs.forEach(q => counts[q.answer]++);
+            for (let i = 0; i < 4; i++) {
+                expect(counts[i], `answer position ${i} is never used`).toBeGreaterThan(0);
+                expect(counts[i] / mcs.length, `answer position ${i} is used too often (${counts[i]} of ${mcs.length})`).toBeLessThanOrEqual(0.4);
+            }
+        });
+
+        test('mc: code options are what they claim to be', () => {
+            for (const q of mcs.filter(m => m.codeLang)) {
+                if (q.codeLang === 'json') {
+                    // Exactly the right option must be valid JSON: the question is about JSON syntax.
+                    q.options.forEach((o, i) => {
+                        let valid = true;
+                        try { JSON.parse(o.text); } catch { valid = false; }
+                        expect(valid, `${q.id}: option ${i} JSON validity`).toBe(i === q.answer);
+                    });
+                } else if (q.codeLang === 'ts' || q.codeLang === 'js') {
+                    q.options.forEach((o, i) => expect(syntaxErrors(o.text), `${q.id}: option ${i} must parse`).toEqual([]));
+                }
+            }
+        });
+
+        test('mc: snippets parse', () => {
+            for (const q of mcs.filter(m => m.snippet && (m.codeLang === 'ts' || m.codeLang === 'js'))) {
+                expect(syntaxErrors(q.snippet!), `${q.id}: snippet`).toEqual([]);
+            }
+        });
+
+        // ---------- write ----------
+        const writes = topic.items.filter((i): i is Extract<Item, { type: 'write' }> => i.type === 'write');
+
+        test('write: complete task data', () => {
+            for (const w of writes) {
+                expect(LANGS, `${w.id}: lang`).toContain(w.lang);
+                expect(isText(w.task) && isText(w.hint), `${w.id}: task and hint`).toBe(true);
+                expect(w.accept.length, `${w.id}: needs accepted answers`).toBeGreaterThan(0);
+                w.accept.forEach(a => expect(isText(a), `${w.id}: empty accepted answer`).toBe(true));
+                if (w.code !== undefined) expect(w.code.split(BLANK).length - 1, `${w.id}: code needs exactly one ${BLANK}`).toBe(1);
+                expectBlocks(w.explanation, `${w.id} explanation`);
+            }
+        });
+
+        test('write: every accepted answer passes its own check', () => {
+            for (const w of writes) {
+                for (const a of w.accept) {
+                    expect(QS.code.check(a, w).ok, `${w.id}: "${a}" must be accepted`).toBe(true);
+                }
+            }
+        });
+
+        test('write: accepted answers are not duplicates after normalisation', () => {
+            // A duplicate is dead data: the checker already treats both forms as one.
+            for (const w of writes) {
+                const forms = w.accept.map(a => QS.code.normalize(a, w.lang));
+                expect(forms.length, `${w.id}: ${JSON.stringify(forms)}`).toBe(new Set(forms).size);
+            }
+        });
+
+        test('write: mistake patterns are valid, fire on their example and never on a correct answer', () => {
+            const flags = (lang: string) => (['text', 'http', 'sql'].includes(lang) ? 'i' : '');
+            for (const w of writes) {
+                for (const m of w.mistakes || []) {
+                    expect(isText(m.say), `${w.id}: mistake without a message`).toBe(true);
+                    let re: RegExp;
+                    expect(() => { re = new RegExp(m.match, flags(w.lang)); }, `${w.id}: bad regex ${m.match}`).not.toThrow();
+                    for (const a of w.accept) expect(re!.test(a), `${w.id}: mistake /${m.match}/ matches the correct answer "${a}"`).toBe(false);
+                    // The example documents the mistake and proves the message really shows up.
+                    expect(isText(m.example), `${w.id}: mistake /${m.match}/ needs an example wrong answer`).toBe(true);
+                    const res = QS.code.check(m.example, w);
+                    expect(res.ok, `${w.id}: example "${m.example}" must be rejected`).toBe(false);
+                    expect(res.notes, `${w.id}: example "${m.example}" must trigger its message`).toContain(m.say);
+                }
+            }
+        });
+
+        test('write: TS/JS code with each accepted answer is syntactically valid', () => {
+            for (const w of writes.filter(x => x.lang === 'ts' || x.lang === 'js')) {
+                for (const a of w.accept) {
+                    const code = w.code ? w.code.replace(BLANK, a) : a;
+                    expect(syntaxErrors(code), `${w.id} with "${a}"`).toEqual([]);
+                }
+            }
+        });
+
+        // ---------- flash ----------
+        test('flash: front, answer and key points', () => {
+            for (const f of topic.items.filter((i): i is Extract<Item, { type: 'flash' }> => i.type === 'flash')) {
+                expect(isText(f.front), `${f.id}: front`).toBe(true);
+                expectBlocks(f.back, `${f.id} back`);
+                expect(f.keyPoints.length, `${f.id}: key points`).toBeGreaterThan(0);
+                f.keyPoints.forEach(k => expect(isText(k), `${f.id}: empty key point`).toBe(true));
+            }
+        });
+    });
+}

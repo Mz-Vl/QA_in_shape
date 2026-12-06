@@ -1,0 +1,27 @@
+/* Extra styles that Tailwind classes don't cover. */
+body {
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+/* Hide the scrollbar of horizontal tabs on mobile */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+@keyframes popIn {
+    0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-pop {
+    animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .animate-pop { animation: none !important; }
+}
+/* Fallback in case the Tailwind CDN fails to load: hidden panels still hide.
+   :where() has zero specificity, so responsive Tailwind classes (md:flex, dark:block) always win. */
+:where(.hidden) {
+    display: none;
+}
