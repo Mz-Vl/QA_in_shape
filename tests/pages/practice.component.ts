@@ -1,5 +1,5 @@
 import { type Locator, expect } from '@playwright/test';
-import { findItem, type BugItem, type Item, type McItem, type OrderItem, type ReportItem, type WriteItem } from '../helpers/data';
+import { findItem, type BugItem, type Item, type McItem, type OrderItem, type ReportItem, type ReviewItem, type WriteItem } from '../helpers/data';
 
 export type Result = 'correct' | 'partial' | 'wrong';
 
@@ -224,12 +224,21 @@ export class PracticeCard {
      * always has a real issue and one that is not).
      */
     async answerReport(result: Result) {
+        return this.answerIssues(result, this.reportCheck);
+    }
+
+    /** The same for the AI review kind (same checklist engine, own testids). */
+    async answerReview(result: Result) {
+        return this.answerIssues(result, this.root.getByTestId('review-check'));
+    }
+
+    private async answerIssues(result: Result, check: Locator) {
         const { item } = await this.current();
-        const r = item as ReportItem;
+        const r = item as ReportItem | ReviewItem;
         const extra = r.issues.findIndex(i => !i.real);
         const ticks = r.issues.map((iss, i) => (result === 'wrong' ? !iss.real : iss.real || (result === 'partial' && i === extra)));
         for (const [i, on] of ticks.entries()) if (on) await this.issue(i).click();
-        await this.reportCheck.click();
+        await check.click();
         return { item: r, ticks };
     }
 
@@ -258,6 +267,9 @@ export class PracticeCard {
                 break;
             case 'report':
                 await this.answerReport(result);
+                break;
+            case 'review':
+                await this.answerReview(result);
                 break;
             case 'flash':
                 await this.rateFlash(result);

@@ -15,10 +15,10 @@ import { registry, groups, topics, readyTopics, plannedTopics, ROOT, plain, type
 import { loadQS } from '../helpers/qs';
 
 const { QS } = loadQS();
-const KINDS = ['mc', 'write', 'bug', 'order', 'report', 'flash'] as const;
+const KINDS = ['mc', 'write', 'bug', 'order', 'report', 'review', 'flash'] as const;
 /** Every ready topic must have these; other kinds are optional. */
 const REQUIRED_KINDS = ['mc', 'write', 'flash'] as const;
-const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', bug: 'b', order: 'o', report: 'r', flash: 'f' };
+const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', bug: 'b', order: 'o', report: 'r', review: 'ai', flash: 'f' };
 const REPORT_FIELDS = ['title', 'env', 'steps', 'expected', 'actual', 'severity', 'priority', 'attachments'];
 const BUG_LANGS = ['ts', 'js', 'http', 'text'];
 const LANGS = ['ts', 'js', 'sql', 'bash', 'http', 'text', 'list'];
@@ -41,6 +41,21 @@ function expectRefs(refs: Ref[], where: string) {
         expect(isText(r.title), `${where}: ref without a title`).toBe(true);
         expect(r.url, `${where}: ref url must be https`).toMatch(/^https:\/\/[^\s]+$/);
     }
+}
+
+/** Shared rules of the "tick every real problem" kinds (report, review). */
+function expectIssues(r: { id: string; issues: { text: string; real: boolean; why: string }[]; explanation: Block[] }) {
+    expect(r.issues.length, `${r.id}: number of issues`).toBeGreaterThanOrEqual(4);
+    expect(r.issues.length, `${r.id}: number of issues`).toBeLessThanOrEqual(6);
+    // All real or none real would make "tick everything" or "tick nothing" a winning strategy.
+    expect(r.issues.some(i => i.real), `${r.id}: needs at least one real issue`).toBe(true);
+    expect(r.issues.some(i => !i.real), `${r.id}: needs at least one issue that is not a problem`).toBe(true);
+    r.issues.forEach((iss, i) => {
+        expect(isText(iss.text) && isText(iss.why), `${r.id}: issue ${i} text and why`).toBe(true);
+        expect(typeof iss.real, `${r.id}: issue ${i} real`).toBe('boolean');
+    });
+    expect(new Set(r.issues.map(i => i.text)).size, `${r.id}: duplicate issues`).toBe(r.issues.length);
+    expectBlocks(r.explanation, `${r.id} explanation`);
 }
 
 /**
@@ -338,17 +353,20 @@ for (const entry of readyTopics) {
                 expect(isText(r.report.title), `${r.id}: report title`).toBe(true);
                 for (const key of Object.keys(r.report)) expect(REPORT_FIELDS, `${r.id}: unknown report field "${key}"`).toContain(key);
                 if (r.report.steps !== undefined) expect(Array.isArray(r.report.steps), `${r.id}: steps must be a list`).toBe(true);
-                expect(r.issues.length, `${r.id}: number of issues`).toBeGreaterThanOrEqual(4);
-                expect(r.issues.length, `${r.id}: number of issues`).toBeLessThanOrEqual(6);
-                // All real or none real would make "tick everything" or "tick nothing" a winning strategy.
-                expect(r.issues.some(i => i.real), `${r.id}: needs at least one real issue`).toBe(true);
-                expect(r.issues.some(i => !i.real), `${r.id}: needs at least one issue that is not a problem`).toBe(true);
-                r.issues.forEach((iss, i) => {
-                    expect(isText(iss.text) && isText(iss.why), `${r.id}: issue ${i} text and why`).toBe(true);
-                    expect(typeof iss.real, `${r.id}: issue ${i} real`).toBe('boolean');
-                });
-                expect(new Set(r.issues.map(i => i.text)).size, `${r.id}: duplicate issues`).toBe(r.issues.length);
-                expectBlocks(r.explanation, `${r.id} explanation`);
+                expectIssues(r);
+            }
+        });
+
+        // ---------- review (AI) ----------
+        const reviews = topic.items.filter((i): i is Extract<Item, { type: 'review' }> => i.type === 'review');
+
+        test('review: a prompt, code that parses, and a valid issue list', () => {
+            for (const r of reviews) {
+                expect(isText(r.prompt), `${r.id}: prompt`).toBe(true);
+                expect(['ts', 'js'], `${r.id}: lang`).toContain(r.lang);
+                // Generated code that doesn't compile is caught by the editor; the training is about code that looks fine.
+                expect(syntaxErrors(r.code), `${r.id}: code`).toEqual([]);
+                expectIssues(r);
             }
         });
 
