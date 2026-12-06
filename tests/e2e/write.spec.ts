@@ -42,8 +42,11 @@ test('a wrong answer says what exactly is wrong and shows the model answer', asy
 });
 
 test('a missing await is pointed out', async ({ topic }) => {
-    const awaited = writes.find(w => w.accept[0].startsWith('await '))!;
-    await openWithQueue(topic, TOPIC, 'write', [awaited.id]);
+    // Its own topic lookup: the first topic with a rich TS task need not have an awaited answer.
+    const startsWithAwait = (w: WriteItem) => w.accept[0].startsWith('await ');
+    const awaitTopic = topicWith('write', startsWithAwait);
+    const awaited = topics[awaitTopic].items.find((i): i is WriteItem => i.type === 'write' && startsWithAwait(i))!;
+    await openWithQueue(topic, awaitTopic, 'write', [awaited.id]);
     const practice = topic.practice('write');
     await practice.answerWrite(awaited.accept[0].replace(/^await\s+/, ''));
     await expect(practice.writeNotes).toContainText('Пропущено await');
