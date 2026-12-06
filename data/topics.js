@@ -102,7 +102,7 @@ QS.TOPIC_GROUPS = [
 
         // ---------- AI in QA ----------
         T('ai', 'ai-review', '🔍', 'Рев\'ю AI-тестів', 'Пропущені негативи, хибні assertions, вигадані API.', 'high', 'ready'),
-        T('ai', 'ai-prompting', '💬', 'Задачі для AI', 'Як ставити задачу AI для тест-дизайну й тестових даних.', 'high'),
+        T('ai', 'ai-prompting', '💬', 'Задачі для AI', 'Як ставити задачу AI для тест-дизайну й тестових даних.', 'high', 'ready'),
         T('ai', 'llm-testing', '🧪', 'Тестування LLM-фіч', 'Недетермінованість, галюцинації, prompt injection.', 'high'),
         T('ai', 'agents-mcp', '🕸️', 'Агенти й MCP', 'Агенти, skills і MCP як концепції.', 'medium'),
 
