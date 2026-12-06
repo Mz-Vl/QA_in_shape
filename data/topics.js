@@ -94,7 +94,7 @@ QS.TOPIC_GROUPS = [
         T('perf', 'perf-basics', '⚡', 'Основи performance', 'load, stress, spike, soak; p95, throughput, error rate; k6.', 'medium'),
 
         // ---------- Mobile ----------
-        T('mobile', 'mobile-basics', '📱', 'Основи Mobile QA', 'iOS і Android, пристрої й емулятори, переривання, Appium і Maestro.', 'high'),
+        T('mobile', 'mobile-basics', '📱', 'Основи Mobile QA', 'iOS і Android, пристрої й емулятори, переривання, Appium і Maestro.', 'high', 'ready'),
 
         // ---------- Cloud & Linux ----------
         T('infra', 'linux-cli', '🐧', 'Linux CLI', 'grep, tail -f, curl, jq, пайпи.', 'low'),

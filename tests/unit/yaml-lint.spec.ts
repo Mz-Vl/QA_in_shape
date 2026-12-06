@@ -61,6 +61,11 @@ test.describe('yamlProblems: broken snippets', () => {
         expect(yamlProblems('matrix: [1, 2')).toEqual(['line 1: unbalanced []']);
     });
 
+    test('a document separator is only valid at the top level', () => {
+        expect(yamlProblems('appId: com.shop.app\n---\n- launchApp\n- tapOn: "Email"')).toEqual([]);
+        expect(yamlProblems('steps:\n  ---')).toEqual(['line 2: expected "key: value" or "- item", got "---"']);
+    });
+
     test('a block scalar ends where the indentation returns', () => {
         expect(yamlProblems('run: |\n  free text: ok\nnot a key')).toEqual(['line 3: expected "key: value" or "- item", got "not a key"']);
     });
