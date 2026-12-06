@@ -23,12 +23,19 @@
 
     const DEFAULT_TASK = 'Тапни рядок, у якому помилка.';
 
-    // w-max + min-w-full: a long line scrolls sideways and its highlight spans the whole line, not just the visible part.
-    const LINE_BASE = 'min-w-full w-max flex items-start gap-3 px-3 py-1 text-left font-mono text-xs sm:text-sm leading-relaxed whitespace-pre border-l-4 transition-colors';
-    const LINE_IDLE = `${LINE_BASE} border-transparent text-slate-100 hover:bg-slate-700/70 focus:bg-slate-700/70 focus:outline-none`;
-    const LINE_BUG = `${LINE_BASE} border-emerald-400 bg-emerald-600/70 text-white font-bold`;
-    const LINE_WRONG = `${LINE_BASE} border-rose-400 bg-rose-600/60 text-white line-through decoration-rose-200`;
-    const LINE_DONE = `${LINE_BASE} border-transparent text-slate-400`;
+    // Code: w-max + min-w-full — a long line scrolls sideways and its highlight spans the whole line, not just the visible part.
+    // Text (a bug report, a test case, a plan): lines are prose, so they wrap instead of scrolling.
+    const LINE_COMMON = 'flex items-start gap-3 px-3 py-1 text-left text-xs sm:text-sm leading-relaxed border-l-4 transition-colors';
+    const LAYOUT = {
+        code: 'min-w-full w-max font-mono whitespace-pre',
+        text: 'w-full whitespace-pre-wrap break-words'
+    };
+    const STATE = {
+        idle: 'border-transparent text-slate-100 hover:bg-slate-700/70 focus:bg-slate-700/70 focus:outline-none',
+        bug: 'border-emerald-400 bg-emerald-600/70 text-white font-bold',
+        wrong: 'border-rose-400 bg-rose-600/60 text-white line-through decoration-rose-200',
+        done: 'border-transparent text-slate-400'
+    };
     const NUM = 'w-6 shrink-0 text-right select-none text-slate-500';
 
     const FB_BASE = 'p-4 sm:p-5 rounded-2xl border animate-pop space-y-2.5 text-sm leading-relaxed';
@@ -50,6 +57,11 @@
 
         render(el, item, api) {
             const lines = item.code.split('\n');
+            const layout = item.lang === 'text' ? LAYOUT.text : LAYOUT.code;
+            const LINE_IDLE = `${LINE_COMMON} ${layout} ${STATE.idle}`;
+            const LINE_BUG = `${LINE_COMMON} ${layout} ${STATE.bug}`;
+            const LINE_WRONG = `${LINE_COMMON} ${layout} ${STATE.wrong}`;
+            const LINE_DONE = `${LINE_COMMON} ${layout} ${STATE.done}`;
             el.innerHTML = `
                 ${item.context ? QS.util.scenario(item.context, 'bug-context') : ''}
                 <p data-testid="bug-task" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">${rich(item.task || DEFAULT_TASK)}</p>
@@ -57,7 +69,7 @@
                     class="py-2 rounded-2xl bg-slate-900 overflow-x-auto">
                     ${lines.map((line, i) => `
                         <button type="button" data-line="${i + 1}" data-testid="bug-line-${i + 1}" class="${LINE_IDLE}"${line.trim() ? '' : ' disabled'}>
-                            <span class="${NUM}">${i + 1}</span><span>${esc(line) || ' '}</span>
+                            <span class="${NUM} font-mono">${i + 1}</span><span class="min-w-0">${esc(line) || ' '}</span>
                         </button>`).join('')}
                 </div>
                 <button type="button" data-ref="hintBtn" data-testid="bug-hint-btn"
