@@ -17,7 +17,7 @@ import { loadQS } from '../helpers/qs';
 const { QS } = loadQS();
 const KINDS = ['mc', 'write', 'flash'] as const;
 const ID_PREFIX: Record<string, string> = { mc: 'mc', write: 'w', flash: 'f' };
-const LANGS = ['ts', 'js', 'sql', 'bash', 'http', 'text'];
+const LANGS = ['ts', 'js', 'sql', 'bash', 'http', 'text', 'list'];
 const BLANK = '{{blank}}';
 
 const isText = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
@@ -238,7 +238,7 @@ for (const entry of readyTopics) {
         });
 
         test('write: mistake patterns are valid, fire on their example and never on a correct answer', () => {
-            const flags = (lang: string) => (['text', 'http', 'sql'].includes(lang) ? 'i' : '');
+            const flags = (lang: string) => (['text', 'http', 'sql', 'list'].includes(lang) ? 'i' : '');
             for (const w of writes) {
                 for (const m of w.mistakes || []) {
                     expect(isText(m.say), `${w.id}: mistake without a message`).toBe(true);

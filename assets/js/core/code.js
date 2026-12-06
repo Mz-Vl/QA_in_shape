@@ -11,7 +11,9 @@
  *
  * Pure functions (no DOM), unit-tested in Node: tests/unit/code.spec.ts.
  *
- * Languages: 'ts' | 'js' | 'sql' | 'bash' | 'http' | 'text'.
+ * Languages: 'ts' | 'js' | 'sql' | 'bash' | 'http' | 'text' | 'list'.
+ *   list — a set of values (test data, boundary values): items are separated by commas, semicolons
+ *   or line breaks; order, letter case and spacing do not matter, but every value does.
  *   ts/js/sql split code at punctuation, http at ':', ';' and ','; bash/text only at whitespace
  *   (in a shell, "-X POST" and "-XPOST" are different words).
  */
@@ -87,12 +89,48 @@
      * A space is kept only between two words (or a word and a string) that had one: `-X POST`.
      */
     function normalize(code, lang = 'text') {
+        if (lang === 'list') return listItems(code).sort().join(', ');
         const tokens = canonicalTokens(code, lang);
         return tokens.map((t, i) => {
             const prev = tokens[i - 1];
             const needSpace = i > 0 && t.space && prev.type !== 'punct' && t.type !== 'punct';
             return (needSpace ? ' ' : '') + tokenText(t);
         }).join('');
+    }
+
+    /** Items of a 'list' answer, each trimmed, lowercased and with inner spacing collapsed. */
+    function listItems(code) {
+        return String(code ?? '').split(/[,;\n]/).map(s => s.trim().replace(/\s+/g, ' ').toLowerCase()).filter(Boolean);
+    }
+
+    /** How many items of `a` are also in `b`, counting repeats (multiset intersection). */
+    function overlap(a, b) {
+        const left = [...b];
+        return a.filter(x => { const i = left.indexOf(x); if (i < 0) return false; left.splice(i, 1); return true; }).length;
+    }
+
+    /**
+     * 'list' answers: a value is right or wrong by itself, so marks are per value (not by position),
+     * and the notes name the extra values but only count the missing ones (naming them gives the answer away).
+     */
+    function checkList(input, task, specific) {
+        const got = listItems(input);
+        let closest = task.accept[0], best = -1;
+        task.accept.forEach(a => {
+            const score = overlap(got, listItems(a)) - Math.abs(listItems(a).length - got.length) / 100;
+            if (score > best) { closest = a; best = score; }
+        });
+        const left = listItems(closest);
+        const marks = got.map((value, i) => {
+            const at = left.indexOf(value);
+            if (at >= 0) left.splice(at, 1);
+            return { text: value + (i < got.length - 1 ? ',' : ''), ok: at >= 0, space: i > 0 };
+        });
+        const extra = marks.filter(m => !m.ok).map(m => m.text.replace(/,$/, ''));
+        const notes = [...specific];
+        if (extra.length) notes.push(`Зайве: ${extra.join(', ')}.`);
+        if (left.length) notes.push(`Бракує значень: ${left.length}.`);
+        return { ok: false, closest, marks, notes };
     }
 
     /** Longest common subsequence of two string lists: indexes in `a` that are part of it. */
@@ -159,6 +197,12 @@
         const exact = task.accept.find(a => normalize(a, lang) === given);
         if (exact !== undefined) return { ok: true, closest: exact, marks: [], notes: [] };
 
+        const typed = String(input).trim();
+        // Mistake patterns ignore case where the language does (HTTP header names, SQL, short answers).
+        const flags = ['text', 'http', 'sql', 'list'].includes(lang) ? 'i' : '';
+        const specific = (task.mistakes || []).filter(m => new RegExp(m.match, flags).test(typed)).map(m => m.say);
+        if (lang === 'list') return checkList(input, task, specific);
+
         const got = canonicalTokens(input, lang);
         const gotText = got.map(tokenText);
         let closest = task.accept[0], best = -1;
@@ -169,10 +213,6 @@
         const keep = new Set(lcs(gotText, canonicalTokens(closest, lang).map(tokenText)));
         const marks = got.map((t, i) => ({ text: tokenText(t), ok: keep.has(i), space: i > 0 && t.space && got[i - 1].type !== 'punct' && t.type !== 'punct' }));
 
-        const typed = String(input).trim();
-        // Mistake patterns ignore case where the language does (HTTP header names, SQL, short answers).
-        const flags = ['text', 'http', 'sql'].includes(lang) ? 'i' : '';
-        const specific = (task.mistakes || []).filter(m => new RegExp(m.match, flags).test(typed)).map(m => m.say);
         return { ok: false, closest, marks, notes: [...specific, ...genericNotes(typed, closest, lang)] };
     }
 

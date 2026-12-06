@@ -39,7 +39,7 @@ QS.TOPIC_GROUPS = [
 
     QS.TOPIC_REGISTRY = [
         // ---------- General QA ----------
-        T('general', 'test-design', '📐', 'Тест-дизайн і тест-кейси', 'Класи еквівалентності, граничні значення, decision table, state transition, pairwise; test cases і checklists.', 'high'),
+        T('general', 'test-design', '📐', 'Тест-дизайн і тест-кейси', 'Класи еквівалентності, граничні значення, decision table, state transition, pairwise; test cases і checklists.', 'high', 'ready'),
         T('general', 'bug-reports', '🐞', 'Баг-репорти', 'Severity vs priority, хороший і поганий репорт, logs, HAR, відео.', 'high'),
         T('general', 'regression-release', '🚦', 'Регресія й релізи', 'Regression і smoke, release acceptance, release criteria, risk-based testing.', 'high'),
         T('general', 'testing-basics', '🧱', 'Рівні й види тестування', 'Unit → E2E, функціональне й нефункціональне, SDLC і STLC.', 'medium'),

@@ -45,9 +45,13 @@ export function findItem(topicId: string, itemId: string): Item {
 }
 
 /** First topic that has items of the given kind (e2e tests pick their topic from the data). */
-export function topicWith(kind: Item['type']): string {
-    const t = readyTopics.find(e => topics[e.id]?.items.some(i => i.type === kind));
-    if (!t) throw new Error(`No ready topic has "${kind}" items`);
+/**
+ * The first ready topic with an item of this kind (optionally: one that matches `where`).
+ * Specs pick topics by what they need, not by id, so they keep working as topics are added and reordered.
+ */
+export function topicWith<K extends Item['type']>(kind: K, where: (item: Extract<Item, { type: K }>) => boolean = () => true): string {
+    const t = readyTopics.find(e => topics[e.id]?.items.some(i => i.type === kind && where(i as Extract<Item, { type: K }>)));
+    if (!t) throw new Error(`No ready topic has a matching "${kind}" item`);
     return t.id;
 }
 

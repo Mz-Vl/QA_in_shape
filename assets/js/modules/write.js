@@ -2,7 +2,7 @@
  * Kind "write" — "Write it yourself": type the missing code instead of picking it.
  * Producing is harder than recognising, and it is exactly the skill that fades when AI writes the code.
  *
- * Item: { id, type: 'write', level, category, lang ('ts' | 'js' | 'sql' | 'bash' | 'http' | 'text'),
+ * Item: { id, type: 'write', level, category, lang ('ts' | 'js' | 'sql' | 'bash' | 'http' | 'text' | 'list'),
  *         context?  — situation,
  *         task      — what to write,
  *         code?     — surrounding code with {{blank}} where the answer goes,
