@@ -62,6 +62,13 @@ test.describe('normalize: substance matters', () => {
         differ('curl -i', 'curl-i', 'bash');
     });
 
+    test('list: order, spacing and separators do not matter, but every value does', () => {
+        same('17, 18, 65, 66', '66;65\n18 ,17', 'list');
+        differ('17, 18, 65, 66', '17, 18, 65', 'list');
+        // A repeated value is not the same answer as a single one.
+        differ('17, 18', '17, 17, 18', 'list');
+    });
+
     test('a semicolon in the middle of code is kept', () => {
         differ('a(); b()', 'a() b()', 'js');
     });
@@ -122,5 +129,14 @@ test.describe('check', () => {
         expect(check('Content-Type: application/json', http).notes).toContain('wrong header');
         const tsTask = { lang: 'ts', accept: ['a()'], mistakes: [{ match: 'foo', say: 'foo!' }] };
         expect(check('FOO()', tsTask).notes).not.toContain('foo!');
+    });
+
+    test('list: marks each value by itself, names extras and only counts the missing', () => {
+        const task = { lang: 'list', accept: ['17, 18, 65, 66'] };
+        const res = check('66, 18, 64', task);
+        expect(res.ok).toBe(false);
+        expect(res.marks.map((m: { ok: boolean }) => m.ok)).toEqual([true, true, false]);
+        // Naming the missing values would hand over the answer, so only their count is shown.
+        expect(res.notes).toEqual(['Зайве: 64.', 'Бракує значень: 2.']);
     });
 });
