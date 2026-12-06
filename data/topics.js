@@ -88,7 +88,7 @@ QS.TOPIC_GROUPS = [
         T('ci-arch', 'reporting', '📊', 'Репорти', 'Allure, HTML report, що має бути у звіті.', 'medium'),
 
         // ---------- Git ----------
-        T('git', 'git-daily', '🌿', 'Git щодня', 'branch, rebase vs merge, конфлікти, stash, PR-рев\'ю.', 'high'),
+        T('git', 'git-daily', '🌿', 'Git щодня', 'branch, rebase vs merge, конфлікти, stash, PR-рев\'ю.', 'high', 'ready'),
 
         // ---------- Performance ----------
         T('perf', 'perf-basics', '⚡', 'Основи performance', 'load, stress, spike, soak; p95, throughput, error rate; k6.', 'medium'),

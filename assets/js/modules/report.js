@@ -6,9 +6,9 @@
  *
  * Kind "review" — "AI review": what an AI assistant was asked, the code it produced, and a list of
  * possible problems. Reviewing generated tests is now part of the job: they look right and often aren't.
- *   Item: { id, type: 'review', level, category, lang ('ts' | 'js' | 'yaml'), prompt — what the AI was asked,
+ *   Item: { id, type: 'review', level, category, lang ('ts' | 'js' | 'yaml' | 'bash'), prompt — what the AI was asked,
  *           code — what it answered, issues, explanation, refs }
- *   Content tests check that the code parses (YAML: a structural check): AI mistakes worth training on are about meaning.
+ *   Content tests check that the code parses (YAML and shell: structural checks): AI mistakes worth training on are about meaning.
  *
  * Report item: { id, type: 'report', level, category,
  *         context? — situation,
