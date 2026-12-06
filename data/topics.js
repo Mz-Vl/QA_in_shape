@@ -62,8 +62,8 @@ QS.TOPIC_GROUPS = [
 
         // ---------- JavaScript ----------
         T('js', 'js-async', '⏳', 'Async/await і event loop', 'Promise, async/await, Promise.all, обробка помилок, порядок виконання.', 'medium', 'ready'),
-        T('js', 'js-core', '🧩', 'Типи, scope, closures, this', 'Як JS насправді виконує твій код.', 'medium'),
-        T('js', 'js-arrays-objects', '🧮', 'Масиви й об\'єкти', 'map, filter, reduce, destructuring, spread.', 'medium'),
+        T('js', 'js-core', '🧩', 'Типи, scope, closures, this', 'Як JS насправді виконує твій код.', 'medium', 'ready'),
+        T('js', 'js-arrays-objects', '🧮', 'Масиви й об\'єкти', 'map, filter, reduce, destructuring, spread.', 'medium', 'ready'),
         T('js', 'js-modules-errors', '📦', 'Модулі й помилки', 'ESM, try/catch, власні помилки.', 'low'),
 
         // ---------- TypeScript ----------
