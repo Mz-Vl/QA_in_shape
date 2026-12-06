@@ -1,5 +1,5 @@
 import { type Locator, expect } from '@playwright/test';
-import { findItem, type BugItem, type Item, type McItem, type WriteItem } from '../helpers/data';
+import { findItem, type BugItem, type Item, type McItem, type OrderItem, type WriteItem } from '../helpers/data';
 
 export type Result = 'correct' | 'partial' | 'wrong';
 
@@ -47,6 +47,14 @@ export class PracticeCard {
     readonly bugWhere: Locator;
     readonly bugNote: Locator;
     readonly bugFix: Locator;
+    // order
+    readonly orderPicked: Locator;
+    readonly orderPool: Locator;
+    readonly orderCheck: Locator;
+    readonly orderHintButton: Locator;
+    readonly orderHint: Locator;
+    readonly orderFeedback: Locator;
+    readonly orderAnswer: Locator;
     // flash
     readonly flashFront: Locator;
     readonly flashReveal: Locator;
@@ -89,6 +97,14 @@ export class PracticeCard {
         this.bugNote = id('bug-note');
         this.bugFix = id('bug-fix');
 
+        this.orderPicked = id('order-picked');
+        this.orderPool = id('order-pool');
+        this.orderCheck = id('order-check');
+        this.orderHintButton = id('order-hint-btn');
+        this.orderHint = id('order-hint');
+        this.orderFeedback = id('order-feedback');
+        this.orderAnswer = id('order-answer');
+
         this.flashFront = id('flash-front');
         this.flashReveal = id('flash-reveal');
         this.flashBack = id('flash-back');
@@ -108,6 +124,20 @@ export class PracticeCard {
 
     bugLine(n: number) {
         return this.root.getByTestId(`bug-line-${n}`);
+    }
+
+    /** A step still in the pool, by its index in the right order. */
+    orderStep(i: number) {
+        return this.root.getByTestId(`order-step-${i}`);
+    }
+
+    /** A placed step, by its position in the learner's order. */
+    orderPlaced(pos: number) {
+        return this.root.getByTestId(`order-picked-${pos}`);
+    }
+
+    orderResult(pos: number) {
+        return this.root.getByTestId(`order-result-${pos}`);
     }
 
     rate(result: Result) {
@@ -158,6 +188,18 @@ export class PracticeCard {
         return { item: b, wrongLine };
     }
 
+    /** Taps the steps in the right order, or with the first two swapped (wrong), then checks. */
+    async answerOrder(correct: boolean, { hint = false } = {}) {
+        const { item } = await this.current();
+        const o = item as OrderItem;
+        if (hint) await this.orderHintButton.click();
+        const order = [...o.steps.keys()];
+        if (!correct) [order[0], order[1]] = [order[1], order[0]];
+        for (const i of order) await this.orderStep(i).click();
+        await this.orderCheck.click();
+        return { item: o, order };
+    }
+
     async rateFlash(result: Result) {
         await this.flashReveal.click();
         await this.rate(result).click();
@@ -177,6 +219,9 @@ export class PracticeCard {
                 break;
             case 'bug':
                 await this.answerBug(result !== 'wrong', { hint: result === 'partial' });
+                break;
+            case 'order':
+                await this.answerOrder(result !== 'wrong', { hint: result === 'partial' });
                 break;
             case 'flash':
                 await this.rateFlash(result);

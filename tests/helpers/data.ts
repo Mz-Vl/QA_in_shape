@@ -21,7 +21,8 @@ export type McItem = Base & { type: 'mc'; scenario?: string; question: string; s
 export type WriteItem = Base & { type: 'write'; lang: string; context?: string; task: string; code?: string; accept: string[]; mistakes?: { match: string; example: string; say: string }[]; hint: string; explanation: Block[] };
 export type FlashItem = Base & { type: 'flash'; front: string; back: Block[]; keyPoints: string[] };
 export type BugItem = Base & { type: 'bug'; lang: string; context?: string; task?: string; code: string; bug: number; fix: string; notes?: Record<string, string>; hint: string; explanation: Block[] };
-export type Item = McItem | WriteItem | BugItem | FlashItem;
+export type OrderItem = Base & { type: 'order'; context?: string; task: string; snippet?: string; runnable?: boolean; code?: boolean; steps: string[]; hint: string; explanation: Block[] };
+export type Item = McItem | WriteItem | BugItem | OrderItem | FlashItem;
 export type Topic = { id: string; sources: Ref[]; intro: { title: string; blocks: Block[] }[]; items: Item[] };
 
 function load() {

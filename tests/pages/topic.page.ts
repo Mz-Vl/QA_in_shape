@@ -1,13 +1,14 @@
 import { type Page, type Locator } from '@playwright/test';
 import { PracticeCard } from './practice.component';
 
-export type TabId = 'theory' | 'mc' | 'write' | 'bug' | 'flash';
+export type TabId = 'theory' | 'mc' | 'write' | 'bug' | 'order' | 'flash';
 
 const TAB_NAMES: Record<TabId, RegExp> = {
     theory: /Теорія/,
     mc: /Тренажер/,
     write: /Напиши сам/,
     bug: /Знайди баг/,
+    order: /По порядку/,
     flash: /Картки/
 };
 
