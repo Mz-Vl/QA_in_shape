@@ -5,7 +5,10 @@
  * Item: { id, type: 'mc', level, category, scenario, question, snippet?,
  *         options: [{ text, why }], answer (index), explanation: blocks, refs: [{ title, url }] }
  * snippet — code shown under the question; codeOptions: true — option texts are rendered as code;
- * codeLang (ts | js | json) — lets content tests verify the code (see tests/content/topics.spec.ts).
+ * codeLang (ts | js | json) — language of the options; snippetLang (ts | js) — language of the snippet.
+ * runnable: true — a "what does it print" question: content tests run the snippet in Node and require
+ * the correct option to equal the real console output (lines joined by ", ").
+ * Both only let content tests verify the code (see tests/content/topics.spec.ts); rendering ignores them.
  */
 (function (QS) {
     'use strict';
