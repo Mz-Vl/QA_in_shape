@@ -76,8 +76,8 @@ QS.TOPIC_GROUPS = [
         T('playwright', 'pw-config', '⚙️', 'Config і паралельність', 'projects, retries, workers, baseURL, шардинг.', 'high', 'ready'),
         T('playwright', 'pw-network-api', '🌐', 'API, мережа й storageState', 'request, page.route, моки, авторизація через storageState.', 'high', 'ready'),
         T('playwright', 'pw-debug-flaky', '🐛', 'Дебаг і flaky-тести', 'Trace viewer, причини нестабільності, антипатерни.', 'high', 'ready'),
-        T('playwright', 'pw-complex-ui', '🧱', 'Складні UI', 'iframes, нові вкладки, завантаження файлів, великі таблиці, real-time.', 'medium'),
-        T('playwright', 'pw-visual', '🖼️', 'Visual comparisons', 'toHaveScreenshot і його підводні камені.', 'low'),
+        T('playwright', 'pw-complex-ui', '🧱', 'Складні UI', 'iframes, нові вкладки, завантаження файлів, великі таблиці, real-time.', 'medium', 'ready'),
+        T('playwright', 'pw-visual', '🖼️', 'Visual comparisons', 'toHaveScreenshot і його підводні камені.', 'low', 'ready'),
         T('playwright', 'pw-agents', '🤖', 'Playwright MCP і агенти', 'Що агент робить добре і де помиляється.', 'medium'),
 
         // ---------- CI/CD & test architecture ----------
