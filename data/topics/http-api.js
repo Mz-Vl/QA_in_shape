@@ -888,6 +888,98 @@
                 ],
                 keyPoints: ['Content-Type = що в тілі', 'Accept = що хочу', '415 і 406'],
                 refs: [R.contentType, R.accept]
+            },
+            // =========================================================
+            // Find the bug
+            // =========================================================
+            {
+                id: "b-001", type: "bug", level: "basic", category: "Статус-коди · 201", lang: "ts",
+                context: "За контрактом `POST /api/users` повертає `201 Created`. Тест падає на справному сервері.",
+                code: [
+                    "test('creates a user', async ({ request }) => {",
+                    "  const response = await request.post('/api/users', {",
+                    "    data: { name: 'Ann', email: 'ann@example.com' },",
+                    "  });",
+                    "  expect(response.status()).toBe(200);",
+                    "  const body = await response.json();",
+                    "  expect(body).toMatchObject({ name: 'Ann' });",
+                    "});"
+                ].join("\n"),
+                bug: 5,
+                fix: "  expect(response.status()).toBe(201);",
+                notes: { 7: "`toMatchObject` перевіряє лише вказані поля — для відповіді з `id` і датами це зручно." },
+                hint: "Який статус означає «ресурс створено»?",
+                explanation: ["Створення ресурсу — `201 Created` (часто з заголовком `Location`). `200 OK` — загальний успіх без створення."],
+                refs: [R.status, R.pwApi]
+            },
+            {
+                id: "b-002", type: "bug", level: "basic", category: "Методи", lang: "ts",
+                context: "Тест має перевірити видалення, але падає: отримано 200 замість 204.",
+                code: [
+                    "test('deletes a user', async ({ request }) => {",
+                    "  const created = await request.post('/api/users', { data: { name: 'Tmp' } });",
+                    "  const { id } = await created.json();",
+                    "  const response = await request.get(`/api/users/${id}`);",
+                    "  expect(response.status()).toBe(204);",
+                    "});"
+                ].join("\n"),
+                bug: 4,
+                fix: "  const response = await request.delete(`/api/users/${id}`);",
+                notes: { 5: "`204 No Content` — типова відповідь на успішний DELETE." },
+                hint: "Який метод тут викликається насправді?",
+                explanation: ["`GET` лише читає ресурс і повертає 200. Для видалення — `request.delete(...)`."],
+                refs: [R.methods, R.pwRequest]
+            },
+            {
+                id: "b-003", type: "bug", level: "basic", category: "Заголовки · Content-Type", lang: "http",
+                context: "Сервер відповідає `415 Unsupported Media Type`.",
+                code: [
+                    "POST /api/users HTTP/1.1",
+                    "Host: api.example.com",
+                    "Content-Type: text/plain",
+                    "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.sig",
+                    "",
+                    "{\"name\": \"Ann\"}"
+                ].join("\n"),
+                bug: 3,
+                fix: "Content-Type: application/json",
+                notes: { 4: "Формат `Authorization: Bearer <token>` правильний; з поганим токеном була б 401, а не 415." },
+                hint: "Що каже серверу, у якому форматі тіло запиту?",
+                explanation: ["415 — сервер не приймає тіло в такому форматі. Тіло — JSON, отже `Content-Type: application/json`."],
+                refs: [R.contentType, R.status]
+            },
+            {
+                id: "b-004", type: "bug", level: "basic", category: "Заголовки · Authorization", lang: "http",
+                context: "Сервер відповідає `401 Unauthorized`, хоча токен свіжий.",
+                code: [
+                    "GET /api/orders HTTP/1.1",
+                    "Host: api.example.com",
+                    "Accept: application/json",
+                    "Authorization: eyJhbGciOiJIUzI1NiJ9.e30.sig"
+                ].join("\n"),
+                bug: 4,
+                fix: "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.sig",
+                notes: { 3: "`Accept` лише просить формат відповіді; на автентифікацію він не впливає." },
+                hint: "Чого бракує перед токеном?",
+                explanation: ["Заголовок має формат `Authorization: <scheme> <credentials>`. Для JWT-токена схема — `Bearer`."],
+                refs: [R.auth]
+            },
+            {
+                id: "b-005", type: "bug", level: "basic", category: "Негативні перевірки", lang: "ts",
+                context: "Тест на неіснуючого користувача падає на справному API.",
+                code: [
+                    "test('unknown user returns 404', async ({ request }) => {",
+                    "  const response = await request.get('/api/users/999999');",
+                    "  expect(response.ok()).toBeTruthy();",
+                    "  expect(response.status()).toBe(404);",
+                    "});"
+                ].join("\n"),
+                bug: 3,
+                fix: "  expect(response.ok()).toBeFalsy();",
+                notes: { 4: "Перевірка конкретного статусу — правильна й найточніша." },
+                hint: "`ok()` повертає true для яких статусів?",
+                explanation: ["`ok()` — true лише для 200–299. Для 404 він false. Рядок 3 можна й видалити: `toBe(404)` уже все перевіряє."],
+                refs: [R.pwResponse, R.status]
             }
         ]
     });

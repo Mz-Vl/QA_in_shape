@@ -661,6 +661,114 @@
                 ],
                 keyPoints: ["черга мікрозадач", "наступний then — після попереднього", "1, 3, 2"],
                 refs: [R.microtasks]
+            },
+            // =========================================================
+            // Find the bug
+            // =========================================================
+            {
+                id: "b-001", type: "bug", level: "basic", category: "forEach + async", lang: "js",
+                context: "Після cleanup наступний тест усе ще бачить «видалених» користувачів.",
+                code: [
+                    "async function cleanupTestUsers(api) {",
+                    "  const ids = await api.listTestUsers();",
+                    "  ids.forEach(async id => await api.deleteUser(id));",
+                    "  console.log(`deleted ${ids.length} users`);",
+                    "}"
+                ].join("\n"),
+                bug: 3,
+                fix: "  await Promise.all(ids.map(id => api.deleteUser(id)));",
+                notes: { 2: "Тут `await` є: список отримано до того, як почати видаляти." },
+                hint: "Чи чекає хтось на promise, які повертає колбек?",
+                explanation: ["`forEach` ігнорує повернені promise: функція завершується, поки видалення ще тривають. `Promise.all` + `map` — паралельно й з очікуванням; `for...of` з `await` — послідовно."],
+                refs: [R.forEach, R.all]
+            },
+            {
+                id: "b-002", type: "bug", level: "advanced", category: "Помилки · return без await", lang: "js",
+                context: "Для неіснуючого id функція має повертати `null`, а натомість кидає помилку.",
+                code: [
+                    "async function getUserOrNull(api, id) {",
+                    "  try {",
+                    "    return api.getUser(id);",
+                    "  } catch (e) {",
+                    "    return null;",
+                    "  }",
+                    "}"
+                ].join("\n"),
+                bug: 3,
+                fix: "    return await api.getUser(id);",
+                notes: { 5: "Повернути `null` — саме те, що треба. Біда в тому, що `catch` ніколи не спрацьовує." },
+                hint: "Коли саме виникає помилка: всередині `try` чи вже після нього?",
+                explanation: ["Без `await` promise повертається назовні, `try` завершується, і rejection дістається викликачу. З `return await` помилка виникає всередині `try`."],
+                refs: [R.tryCatch, R.await]
+            },
+            {
+                id: "b-003", type: "bug", level: "basic", category: "Забутий await", lang: "js",
+                context: "Падає з `TypeError: users.filter is not a function`.",
+                code: [
+                    "async function getActiveCount(api) {",
+                    "  const users = api.getUsers();",
+                    "  return users.filter(u => u.active).length;",
+                    "}"
+                ].join("\n"),
+                bug: 2,
+                fix: "  const users = await api.getUsers();",
+                hint: "Що насправді лежить у `users`?",
+                explanation: ["Без `await` у `users` — Promise, а в нього немає `filter`. Помилка показується в рядку 3, але причина — у рядку 2."],
+                refs: [R.await]
+            },
+            {
+                id: "b-004", type: "bug", level: "advanced", category: "Promise · таймаут", lang: "js",
+                context: "Таймаут спрацьовує, але `withTimeout` так і не відхиляється, а процес падає з uncaught exception.",
+                code: [
+                    "function withTimeout(promise, ms) {",
+                    "  const timeout = new Promise((resolve, reject) => {",
+                    "    setTimeout(() => { throw new Error(`Timeout ${ms}ms`); }, ms);",
+                    "  });",
+                    "  return Promise.race([promise, timeout]);",
+                    "}"
+                ].join("\n"),
+                bug: 3,
+                fix: "    setTimeout(() => reject(new Error(`Timeout ${ms}ms`)), ms);",
+                notes: { 5: "`Promise.race` для таймауту — правильний вибір." },
+                hint: "Чи пов'язаний `throw` у колбеку таймера з цим promise?",
+                explanation: ["Колбек `setTimeout` виконується окремою макрозадачею, вже поза executor. `throw` там не відхиляє promise, а стає неперехопленою помилкою. Відхиляє лише `reject`."],
+                refs: [R.promise, R.race]
+            },
+            {
+                id: "b-005", type: "bug", level: "advanced", category: "Комбінатори", lang: "js",
+                context: "Функція має повертати кількість невдалих видалень, але при першій же помилці кидає виняток.",
+                code: [
+                    "async function countFailedDeletes(api, ids) {",
+                    "  const results = await Promise.all(ids.map(id => api.deleteUser(id)));",
+                    "  const failed = results.filter(r => r.status === 'rejected');",
+                    "  return failed.length;",
+                    "}"
+                ].join("\n"),
+                bug: 2,
+                fix: "  const results = await Promise.allSettled(ids.map(id => api.deleteUser(id)));",
+                notes: { 3: "Для результатів `allSettled` така перевірка правильна." },
+                hint: "Який комбінатор не падає від помилок і дає `status` для кожного?",
+                explanation: ["`Promise.all` відхиляється з першою помилкою, і до `filter` справа не доходить. `allSettled` чекає всі й описує кожен результат."],
+                refs: [R.allSettled, R.all]
+            },
+            {
+                id: "b-006", type: "bug", level: "basic", category: "Ланцюжок then", lang: "js",
+                context: "Падає з `TypeError: Cannot read properties of undefined (reading 'length')`.",
+                code: [
+                    "function countOrders(api, id) {",
+                    "  return api.getUser(id)",
+                    "    .then(user => {",
+                    "      api.getOrders(user.id);",
+                    "    })",
+                    "    .then(orders => orders.length);",
+                    "}"
+                ].join("\n"),
+                bug: 4,
+                fix: "      return api.getOrders(user.id);",
+                notes: { 6: "Тут `orders` уже `undefined`: проблема в попередньому кроці." },
+                hint: "Що повертає колбек у фігурних дужках без `return`?",
+                explanation: ["Наступний `then` отримує те, що повернув попередній. Без `return` це `undefined`, і ланцюжок не чекає на `getOrders`."],
+                refs: [R.usingPromises]
             }
         ]
     });

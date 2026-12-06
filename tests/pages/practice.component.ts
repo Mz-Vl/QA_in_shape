@@ -1,5 +1,5 @@
 import { type Locator, expect } from '@playwright/test';
-import { findItem, type Item, type McItem, type WriteItem } from '../helpers/data';
+import { findItem, type BugItem, type Item, type McItem, type WriteItem } from '../helpers/data';
 
 export type Result = 'correct' | 'partial' | 'wrong';
 
@@ -39,6 +39,14 @@ export class PracticeCard {
     readonly writeNotes: Locator;
     readonly writeFilled: Locator;
     readonly writeOverride: Locator;
+    // bug
+    readonly bugCode: Locator;
+    readonly bugHintButton: Locator;
+    readonly bugHint: Locator;
+    readonly bugFeedback: Locator;
+    readonly bugWhere: Locator;
+    readonly bugNote: Locator;
+    readonly bugFix: Locator;
     // flash
     readonly flashFront: Locator;
     readonly flashReveal: Locator;
@@ -73,6 +81,14 @@ export class PracticeCard {
         this.writeFilled = id('write-filled');
         this.writeOverride = id('write-override');
 
+        this.bugCode = id('bug-code');
+        this.bugHintButton = id('bug-hint-btn');
+        this.bugHint = id('bug-hint');
+        this.bugFeedback = id('bug-feedback');
+        this.bugWhere = id('bug-where');
+        this.bugNote = id('bug-note');
+        this.bugFix = id('bug-fix');
+
         this.flashFront = id('flash-front');
         this.flashReveal = id('flash-reveal');
         this.flashBack = id('flash-back');
@@ -88,6 +104,10 @@ export class PracticeCard {
 
     filter(id: string) {
         return this.root.getByTestId(`filter-${id}`);
+    }
+
+    bugLine(n: number) {
+        return this.root.getByTestId(`bug-line-${n}`);
     }
 
     rate(result: Result) {
@@ -127,6 +147,17 @@ export class PracticeCard {
         return w;
     }
 
+    /** Taps the bug line, or (wrong) the first other non-empty line. */
+    async answerBug(correct: boolean, { hint = false } = {}) {
+        const { item } = await this.current();
+        const b = item as BugItem;
+        if (hint) await this.bugHintButton.click();
+        const lines = b.code.split('\n');
+        const wrongLine = lines.findIndex((l, i) => i + 1 !== b.bug && l.trim()) + 1;
+        await this.bugLine(correct ? b.bug : wrongLine).click();
+        return { item: b, wrongLine };
+    }
+
     async rateFlash(result: Result) {
         await this.flashReveal.click();
         await this.rate(result).click();
@@ -143,6 +174,9 @@ export class PracticeCard {
                 break;
             case 'write':
                 await this.answerWrite(result !== 'wrong', { hint: result === 'partial' });
+                break;
+            case 'bug':
+                await this.answerBug(result !== 'wrong', { hint: result === 'partial' });
                 break;
             case 'flash':
                 await this.rateFlash(result);
