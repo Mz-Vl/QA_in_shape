@@ -193,3 +193,58 @@ test.describe('stored progress', () => {
         expect(s).toMatchObject({ new: 2, learning: 1, mastered: 0, due: 0, total: 3, todayAnswered: 1, goal: srs.DAILY_GOAL });
     });
 });
+
+test.describe('reading of the day', () => {
+    const q = { question: 'q', options: [], answer: 0 };
+    const list = ['r-001', 'r-002', 'r-003'].map(id => ({ id, questions: [q, q] }));
+    const done = (date: string) => ({ date, answers: [0, 1] });
+
+    test('starts with the first reading and goes in list order', () => {
+        expect(QS.reading.pick(list, {}, TODAY).id).toBe('r-001');
+        expect(QS.reading.pick(list, { 'r-001': done('2026-12-05') }, TODAY).id).toBe('r-002');
+    });
+
+    test('the reading started today stays, so finishing it does not swap it', () => {
+        expect(QS.reading.pick(list, { 'r-001': done(TODAY) }, TODAY).id).toBe('r-001');
+        expect(QS.reading.pick(list, { 'r-001': done('2026-12-01'), 'r-002': { date: TODAY, answers: [2] } }, TODAY).id).toBe('r-002');
+    });
+
+    test('a reading left half-answered on another day counts as unread', () => {
+        const state = { 'r-001': { date: '2026-12-05', answers: [1] }, 'r-002': done('2026-12-04') };
+        expect(QS.reading.isDone(state['r-001'], list[0])).toBe(false);
+        expect(QS.reading.pick(list, state, TODAY).id).toBe('r-001');
+    });
+
+    test('when every reading is read, the one read longest ago comes back', () => {
+        const state = { 'r-001': done('2026-12-03'), 'r-002': done('2026-12-01'), 'r-003': done('2026-12-05') };
+        expect(QS.reading.pick(list, state, TODAY).id).toBe('r-002');
+    });
+
+    test('no readings, no pick', () => {
+        expect(QS.reading.pick([], {}, TODAY)).toBeNull();
+    });
+
+    test('answers are stored per day: a new day starts the reading from scratch', () => {
+        const { QS: day1 } = loadQS({ now: new Date('2026-12-06T10:00:00') });
+        day1.progress.answerReading('r-001', 0, 2);
+        day1.progress.answerReading('r-001', 1, 3);
+        expect(day1.progress.load().readings['r-001']).toEqual({ date: '2026-12-06', answers: [2, 3] });
+
+        const { QS: day2, storage } = loadQS({ now: new Date('2026-12-07T10:00:00') });
+        storage.setItem(day2.progress.STORAGE_KEY, day1.progress.exportJson());
+        day2.progress.answerReading('r-001', 1, 0);
+        expect(day2.progress.load().readings['r-001']).toEqual({ date: '2026-12-07', answers: [null, 0] }); // JSON keeps the unanswered slot as null
+    });
+
+    test('read state travels with export and import; old backups without it still import', () => {
+        const { QS: a } = loadQS({ now: new Date(`${TODAY}T10:00:00`) });
+        a.progress.answerReading('r-004', 0, 1);
+        const { QS: b } = loadQS({ now: new Date(`${TODAY}T10:00:00`) });
+        expect(b.progress.importJson(a.progress.exportJson())).toBe(true);
+        expect(b.progress.load().readings['r-004']).toEqual({ date: TODAY, answers: [1] });
+
+        expect(b.progress.importJson(JSON.stringify({ version: 1, cards: {}, days: {}, overrides: [] }))).toBe(true);
+        expect(b.progress.load().readings).toEqual({});
+        expect(b.progress.importJson(JSON.stringify({ version: 1, cards: {}, days: {}, readings: [] }))).toBe(false);
+    });
+});

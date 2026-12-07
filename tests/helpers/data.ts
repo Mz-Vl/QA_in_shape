@@ -26,6 +26,8 @@ export type ReportIssue = { text: string; real: boolean; why: string };
 export type ReportItem = Base & { type: 'report'; context?: string; task?: string; report: Record<string, string | string[] | undefined> & { title: string }; issues: ReportIssue[]; explanation: Block[] };
 export type ReviewItem = Base & { type: 'review'; context?: string; task?: string; lang: string; prompt: string; code: string; issues: ReportIssue[]; explanation: Block[] };
 export type Item = McItem | WriteItem | BugItem | OrderItem | ReportItem | ReviewItem | FlashItem;
+export type Question = { question: string; options: Option[]; answer: number };
+export type Reading = { id: string; topic: string; title: string; minutes: number; blocks: Block[]; questions: Question[]; refs: Ref[] };
 export type Topic = { id: string; sources: Ref[]; intro: { title: string; blocks: Block[] }[]; items: Item[] };
 
 function load() {
@@ -38,6 +40,9 @@ function load() {
 
 export const { registry, groups, topics } = load();
 export const readyTopics = registry.filter(t => t.status === 'ready');
+
+/** Readings of the day (data/readings.js), in display order. */
+export const readings: Reading[] = loadQS({ extra: ['data/readings.js'] }).QS.READINGS;
 export const plannedTopics = registry.filter(t => t.status === 'planned');
 
 /** Every item of every ready topic, with its topic id. */

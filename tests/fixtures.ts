@@ -9,7 +9,7 @@ type Fixtures = {
     topic: TopicPage;
     daily: DailyPage;
     /** Reads the progress the app stored in localStorage. */
-    storedProgress: () => Promise<{ cards: Record<string, any>; days: Record<string, any>; overrides: any[] }>;
+    storedProgress: () => Promise<{ cards: Record<string, any>; days: Record<string, any>; overrides: any[]; readings: Record<string, { date: string; answers: (number | null)[] }> }>;
     /** JS errors collected during the test. Asserted automatically after every test. */
     jsErrors: string[];
 };
