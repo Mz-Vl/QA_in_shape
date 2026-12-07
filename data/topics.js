@@ -46,7 +46,7 @@ QS.TOPIC_GROUPS = [
         T('general', 'exploratory', '🧭', 'Exploratory testing', 'Charters, heuristics, сесії й нотатки.', 'medium', 'ready'),
         T('general', 'qa-process', '🏗️', 'QA-процес з нуля', 'Карта функціональності й ризиків, test plan, метрики, що автоматизувати першим.', 'medium', 'ready'),
         T('general', 'agile-jira', '🔁', 'Agile, Scrum і Jira', 'Ритуали, DoR і DoD, роль QA в команді.', 'medium', 'ready'),
-        T('general', 'bdd-gherkin', '🥒', 'BDD і Gherkin', 'Читати й писати сценарії Given / When / Then.', 'low'),
+        T('general', 'bdd-gherkin', '🥒', 'BDD і Gherkin', 'Читати й писати сценарії Given / When / Then.', 'low', 'ready'),
 
         // ---------- Web & API ----------
         T('web-api', 'http-api', '📡', 'HTTP і REST API', 'Методи й ідемпотентність, статус-коди, заголовки, кешування, cookies, REST і JSON.', 'high', 'ready'),
@@ -64,7 +64,7 @@ QS.TOPIC_GROUPS = [
         T('js', 'js-async', '⏳', 'Async/await і event loop', 'Promise, async/await, Promise.all, обробка помилок, порядок виконання.', 'medium', 'ready'),
         T('js', 'js-core', '🧩', 'Типи, scope, closures, this', 'Як JS насправді виконує твій код.', 'medium', 'ready'),
         T('js', 'js-arrays-objects', '🧮', 'Масиви й об\'єкти', 'map, filter, reduce, destructuring, spread.', 'medium', 'ready'),
-        T('js', 'js-modules-errors', '📦', 'Модулі й помилки', 'ESM, try/catch, власні помилки.', 'low'),
+        T('js', 'js-modules-errors', '📦', 'Модулі й помилки', 'ESM, try/catch, власні помилки.', 'low', 'ready'),
 
         // ---------- TypeScript ----------
         T('ts', 'ts-basics', '🟦', 'TypeScript: основи', 'Типи й інтерфейси, union і literal, type narrowing.', 'medium', 'ready'),
