@@ -44,15 +44,15 @@ QS.TOPIC_GROUPS = [
         T('general', 'regression-release', '🚦', 'Регресія й релізи', 'Regression і smoke, release acceptance, release criteria, risk-based testing.', 'high', 'ready'),
         T('general', 'testing-basics', '🧱', 'Рівні й види тестування', 'Unit → E2E, функціональне й нефункціональне, SDLC і STLC.', 'medium', 'ready'),
         T('general', 'exploratory', '🧭', 'Exploratory testing', 'Charters, heuristics, сесії й нотатки.', 'medium', 'ready'),
-        T('general', 'qa-process', '🏗️', 'QA-процес з нуля', 'Карта функціональності й ризиків, test plan, метрики, що автоматизувати першим.', 'medium'),
-        T('general', 'agile-jira', '🔁', 'Agile, Scrum і Jira', 'Ритуали, DoR і DoD, роль QA в команді.', 'medium'),
+        T('general', 'qa-process', '🏗️', 'QA-процес з нуля', 'Карта функціональності й ризиків, test plan, метрики, що автоматизувати першим.', 'medium', 'ready'),
+        T('general', 'agile-jira', '🔁', 'Agile, Scrum і Jira', 'Ритуали, DoR і DoD, роль QA в команді.', 'medium', 'ready'),
         T('general', 'bdd-gherkin', '🥒', 'BDD і Gherkin', 'Читати й писати сценарії Given / When / Then.', 'low'),
 
         // ---------- Web & API ----------
         T('web-api', 'http-api', '📡', 'HTTP і REST API', 'Методи й ідемпотентність, статус-коди, заголовки, кешування, cookies, REST і JSON.', 'high', 'ready'),
         T('web-api', 'auth', '🔐', 'Авторизація', 'Session і cookies, JWT, OAuth, ролі й доступи.', 'high', 'ready'),
-        T('web-api', 'devtools-har', '🛠️', 'DevTools, HAR і проксі', 'Network, HAR, Charles і Proxyman: підміна відповідей, повільна мережа.', 'medium'),
-        T('web-api', 'security-basics', '🛡️', 'Основи безпеки', 'OWASP Top 10 на рівні «що перевірити», XSS, IDOR.', 'medium'),
+        T('web-api', 'devtools-har', '🛠️', 'DevTools, HAR і проксі', 'Network, HAR, Charles і Proxyman: підміна відповідей, повільна мережа.', 'medium', 'ready'),
+        T('web-api', 'security-basics', '🛡️', 'Основи безпеки', 'OWASP Top 10 на рівні «що перевірити», XSS, IDOR.', 'medium', 'ready'),
         T('web-api', 'contract-testing', '🤝', 'Contract testing', 'Ідея Pact, OpenAPI як контракт.', 'low'),
         T('web-api', 'a11y', '♿', 'Accessibility', 'WCAG, ролі, accessible name і getByRole.', 'low'),
 
