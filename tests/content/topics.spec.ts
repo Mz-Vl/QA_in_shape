@@ -32,7 +32,7 @@ const isText = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
 function expectBlocks(blocks: Block[], where: string) {
     expect(Array.isArray(blocks) && blocks.length > 0, `${where}: needs at least one block`).toBe(true);
     for (const b of blocks) {
-        const ok = isText(b) || (typeof b === 'object' && (isText((b as any).code) || isText((b as any).h) ||
+        const ok = isText(b) || (typeof b === 'object' && (isText((b as any).code) || isText((b as any).h) || isText((b as any).simple) ||
             (Array.isArray((b as any).list) && (b as any).list.length > 0 && (b as any).list.every(isText))));
         expect(ok, `${where}: unknown or empty block ${JSON.stringify(b)}`).toBe(true);
     }
@@ -131,6 +131,27 @@ test.describe('Registry', () => {
     });
 });
 
+/** Words in a text, for "keep it short" checks. */
+const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
+const balancedMarkup = (text: string) => (text.match(/`/g) || []).length % 2 === 0 &&
+    (text.replace(/`[^`]*`/g, '').match(/\*\*/g) || []).length % 2 === 0;
+
+/** Every "in plain words" analogy of every ready topic: they must not repeat across topics. */
+const allAnalogies = readyTopics.flatMap(e => {
+    const t = topics[e.id];
+    if (!t) return [];
+    const sections = t.intro.flatMap(s => s.blocks.filter((b): b is { simple: string } => typeof b === 'object' && 'simple' in b).map(b => b.simple));
+    return [t.simple?.analogy, ...sections].filter(isText).map(text => ({ topic: e.id, text: text as string }));
+});
+
+test('"in plain words" analogies are not copied between topics', () => {
+    const seen = new Map<string, string>();
+    for (const a of allAnalogies) {
+        expect(seen.get(a.text), `${a.topic}: the same analogy is already used in ${seen.get(a.text)}`).toBeUndefined();
+        seen.set(a.text, a.topic);
+    }
+});
+
 // ---------------------------------------------------------------
 // Every ready topic
 // ---------------------------------------------------------------
@@ -145,6 +166,31 @@ for (const entry of readyTopics) {
                 expectBlocks(s.blocks, `intro[${i}]`);
             });
             expectRefs(topic.sources, 'sources');
+        });
+
+        test('explains the idea in plain words: an analogy and why it matters to QA', () => {
+            // The topic-level analogy is shown first on the theory tab; section ones sit next to
+            // the hardest ideas. Short, so they stay a bridge to the precise text, not a second copy of it.
+            expect(topic.simple, 'topic.simple { analogy, qa }').toBeDefined();
+            const { analogy, qa } = topic.simple!;
+            expect(isText(analogy) && isText(qa), 'analogy and qa are filled in').toBe(true);
+            expect(wordCount(analogy), `analogy: ${wordCount(analogy)} words`).toBeLessThanOrEqual(60);
+            expect(wordCount(qa), `qa: ${wordCount(qa)} words`).toBeLessThanOrEqual(35);
+            // Rendered after "Навіщо це QA:", so it continues the sentence (an acronym like API may lead).
+            expect(qa, 'qa continues "Навіщо це QA:" in lower case').toMatch(/^([a-zа-яіїєґ]|[A-Z]{2,}\b)/);
+
+            const sections = allAnalogies.filter(a => a.topic === entry.id).slice(1);
+            expect(sections.length, 'analogies inside theory sections').toBeGreaterThanOrEqual(2);
+            for (const a of [analogy, qa, ...sections.map(x => x.text)]) {
+                expect(balancedMarkup(a), `unpaired markup in "${a}"`).toBe(true);
+            }
+            for (const a of sections) {
+                expect(wordCount(a.text), `section analogy: ${wordCount(a.text)} words — "${a.text}"`).toBeLessThanOrEqual(60);
+            }
+            // An analogy opens its section: plain words first, then the precise text.
+            topic.intro.forEach((s, i) => s.blocks.forEach((b, j) => {
+                if (typeof b === 'object' && 'simple' in b) expect(j, `intro[${i}]: the analogy is block ${j}, not the first one`).toBe(0);
+            }));
         });
 
         test('item ids are unique, stable-looking and match their kind', () => {

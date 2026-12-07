@@ -19,11 +19,18 @@ export class TopicPage {
     readonly error: Locator;
     readonly homeLink: Locator;
     readonly theorySources: Locator;
+    /** "In plain words": the topic's analogy and why it matters to QA, shown above the sections. */
+    readonly theorySimple: Locator;
+    readonly theorySimpleText: Locator;
+    readonly theorySimpleQa: Locator;
 
     constructor(readonly page: Page) {
         this.error = page.getByTestId('topic-error');
         this.homeLink = page.getByTestId('home-link');
         this.theorySources = page.getByTestId('theory-sources');
+        this.theorySimple = page.getByTestId('theory-simple');
+        this.theorySimpleText = page.getByTestId('theory-simple-text');
+        this.theorySimpleQa = page.getByTestId('theory-simple-qa');
     }
 
     async open(topicId: string, tab?: TabId) {

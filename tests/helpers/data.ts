@@ -14,7 +14,7 @@ export type RegistryEntry = { id: string; group: string; file: string; icon: str
 export type TopicGroup = { id: string; title: string; icon: string; description: string };
 export type Ref = { title: string; url: string };
 export type Option = { text: string; why: string };
-export type Block = string | { code: string } | { list: string[] } | { h: string };
+export type Block = string | { code: string } | { list: string[] } | { h: string } | { simple: string; qa?: string };
 
 type Base = { id: string; level: 'basic' | 'advanced'; category: string; refs: Ref[] };
 export type McItem = Base & { type: 'mc'; scenario?: string; question: string; snippet?: string; snippetLang?: string; runnable?: boolean; codeOptions?: boolean; codeLang?: string; options: Option[]; answer: number; explanation: Block[] };
@@ -28,7 +28,7 @@ export type ReviewItem = Base & { type: 'review'; context?: string; task?: strin
 export type Item = McItem | WriteItem | BugItem | OrderItem | ReportItem | ReviewItem | FlashItem;
 export type Question = { question: string; options: Option[]; answer: number };
 export type Reading = { id: string; topic: string; title: string; minutes: number; blocks: Block[]; questions: Question[]; refs: Ref[] };
-export type Topic = { id: string; sources: Ref[]; intro: { title: string; blocks: Block[] }[]; items: Item[] };
+export type Topic = { id: string; sources: Ref[]; simple?: { analogy: string; qa: string }; intro: { title: string; blocks: Block[] }[]; items: Item[] };
 
 function load() {
     const { QS } = loadQS({ extra: ['data/topics.js'] });

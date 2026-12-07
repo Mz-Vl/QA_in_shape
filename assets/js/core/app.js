@@ -92,8 +92,22 @@ window.QS = window.QS || {};
         },
 
         /**
+         * "In plain words": an everyday analogy for an abstract idea, and optionally why it matters
+         * to a QA engineer. Styled apart from the reference text, so it is easy to find and to skip.
+         */
+        simple(analogy, qa, testid = 'simple-block') {
+            return `
+                <div data-testid="${testid}" class="my-1 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 space-y-1.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">💡 Простими словами</div>
+                    <p data-testid="${testid}-text" class="text-slate-800 dark:text-slate-100">${QS.util.rich(analogy)}</p>
+                    ${qa ? `<p data-testid="${testid}-qa" class="text-sm text-slate-600 dark:text-slate-300"><span class="font-bold">🎯 Навіщо це QA:</span> ${QS.util.rich(qa)}</p>` : ''}
+                </div>`;
+        },
+
+        /**
          * Explanation as separate logical blocks, so ideas never merge into one long paragraph.
-         * A block is a string (paragraph), { code, lang? } (code block), { list: [] } or { h } (subheading).
+         * A block is a string (paragraph), { code, lang? } (code block), { list: [] }, { h } (subheading)
+         * or { simple, qa? } (an analogy "in plain words", see simple()).
          * Use inside a container with vertical spacing (e.g. space-y-2).
          */
         blocks(list) {
@@ -101,6 +115,7 @@ window.QS = window.QS || {};
             return items.filter(b => b != null && b !== '').map(b => {
                 if (typeof b === 'string') return `<p>${QS.util.rich(b)}</p>`;
                 if (b.code != null) return QS.util.codeBlock(b.code);
+                if (b.simple) return QS.util.simple(b.simple, b.qa);
                 if (b.list) return `<ul class="list-disc pl-5 space-y-1">${b.list.map(li => `<li>${QS.util.rich(li)}</li>`).join('')}</ul>`;
                 if (b.h) return `<p class="font-bold text-slate-900 dark:text-white">${QS.util.rich(b.h)}</p>`;
                 return '';

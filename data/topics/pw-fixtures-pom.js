@@ -28,6 +28,10 @@
         // -------------------------------------------------------------
         // Theory
         // -------------------------------------------------------------
+        simple: {
+            analogy: "Fixture — як офіціант: ти кажеш «мені `page` і залогіненого користувача», він приносить, а після тесту прибирає зі столу. Тобі не треба знати, як усе готували на кухні.",
+            qa: "fixtures і Page Object прибирають дублювання: підготовка даних і робота зі сторінкою описані в одному місці, а тести читаються як сценарії."
+        },
         intro: [
             {
                 title: "Що таке fixture",
@@ -48,6 +52,7 @@
             {
                 title: "Лінивість і залежності",
                 blocks: [
+                    { simple: "Лінива fixture — як страва під замовлення: її готують, лише коли хтось замовив. Тест, якому не потрібна база, не чекає, поки вона підніметься." },
                     "Fixture створюється лише для тих тестів, які її **запитали**. Не запитав `todoPage` — сторінка не відкривається.",
                     "Fixture може запитувати інші fixtures: `loggedInPage: async ({ page, account }, use) => ...`. Playwright сам вибудує порядок і прибере у зворотному.",
                     "Винятки: `{ auto: true }` — fixture запускається для кожного тесту, навіть якщо її ніхто не запитав (логування, перевірка помилок консолі)."
@@ -68,6 +73,7 @@
             {
                 title: "Page Object Model",
                 blocks: [
+                    { simple: "Page Object — як пульт від телевізора: кнопки «гучніше» й «наступний канал» замість дротів усередині. Тест викликає `loginPage.login(user)`, а не шукає поля щоразу заново." },
                     "Page Object — клас, що ховає структуру сторінки: локатори й дії. Тест читається як сценарій, а при зміні верстки правиш одне місце.",
                     { code: "export class LoginPage {\n  readonly email: Locator;\n  readonly password: Locator;\n  readonly submit: Locator;\n\n  constructor(readonly page: Page) {\n    this.email = page.getByLabel('Email');\n    this.password = page.getByLabel('Пароль');\n    this.submit = page.getByRole('button', { name: 'Увійти' });\n  }\n\n  async goto() {\n    await this.page.goto('/login');\n  }\n\n  async login(email: string, password: string) {\n    await this.email.fill(email);\n    await this.password.fill(password);\n    await this.submit.click();\n  }\n}" },
                     { list: [
