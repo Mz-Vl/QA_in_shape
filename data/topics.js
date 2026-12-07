@@ -53,8 +53,8 @@ QS.TOPIC_GROUPS = [
         T('web-api', 'auth', '🔐', 'Авторизація', 'Session і cookies, JWT, OAuth, ролі й доступи.', 'high', 'ready'),
         T('web-api', 'devtools-har', '🛠️', 'DevTools, HAR і проксі', 'Network, HAR, Charles і Proxyman: підміна відповідей, повільна мережа.', 'medium', 'ready'),
         T('web-api', 'security-basics', '🛡️', 'Основи безпеки', 'OWASP Top 10 на рівні «що перевірити», XSS, IDOR.', 'medium', 'ready'),
-        T('web-api', 'contract-testing', '🤝', 'Contract testing', 'Ідея Pact, OpenAPI як контракт.', 'low'),
-        T('web-api', 'a11y', '♿', 'Accessibility', 'WCAG, ролі, accessible name і getByRole.', 'low'),
+        T('web-api', 'contract-testing', '🤝', 'Contract testing', 'Ідея Pact, OpenAPI як контракт.', 'low', 'ready'),
+        T('web-api', 'a11y', '♿', 'Accessibility', 'WCAG, ролі, accessible name і getByRole.', 'low', 'ready'),
 
         // ---------- SQL ----------
         T('sql', 'sql-basics', '🗄️', 'SQL: запити', 'SELECT, WHERE, JOIN, GROUP BY, HAVING.', 'medium', 'ready'),
