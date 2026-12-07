@@ -83,8 +83,8 @@ QS.TOPIC_GROUPS = [
         // ---------- CI/CD & test architecture ----------
         T('ci-arch', 'github-actions', '🚀', 'GitHub Actions і CI', 'Workflow, matrix, шардинг, артефакти; Jenkins і GitLab як концепції.', 'high', 'ready'),
         T('ci-arch', 'test-strategy', '🔺', 'Стратегія тестування', 'Піраміда тестів, що автоматизувати, а що ні.', 'high', 'ready'),
-        T('ci-arch', 'test-architecture', '🏛️', 'Структура автотестів', 'Структура проєкту, test data, конфіги середовищ.', 'medium'),
-        T('ci-arch', 'docker', '🐳', 'Docker для тестів', 'Запуск у контейнері, docker compose для залежностей.', 'medium'),
+        T('ci-arch', 'test-architecture', '🏛️', 'Структура автотестів', 'Структура проєкту, test data, конфіги середовищ.', 'medium', 'ready'),
+        T('ci-arch', 'docker', '🐳', 'Docker для тестів', 'Запуск у контейнері, docker compose для залежностей.', 'medium', 'ready'),
         T('ci-arch', 'reporting', '📊', 'Репорти', 'Allure, HTML report, що має бути у звіті.', 'medium'),
 
         // ---------- Git ----------
