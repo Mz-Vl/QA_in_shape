@@ -1,6 +1,7 @@
 /**
  * Daily practice: a short mixed session across all topics AND modes, driven by spaced repetition.
- * Also hosts progress backup (export / import / reset) and the list of self-accepted answers.
+ * Also hosts the reading of the day (data/readings.js), progress backup (export / import / reset)
+ * and the list of self-accepted answers.
  */
 (function (QS) {
     'use strict';
@@ -27,6 +28,8 @@
                 </div>
 
                 <div data-ref="stats" data-testid="daily-stats" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6"></div>
+
+                <div data-ref="reading"></div>
 
                 <div data-ref="practice"></div>
 
@@ -70,6 +73,70 @@
                 ${miniStat('daily-mastered', '🏆', 'Засвоєно', `${s.mastered} <span class="text-xs font-semibold text-slate-400">з ${s.total}</span>`)}
                 ${miniStat('daily-learning', '📚', 'Вчу / нові', `${s.learning} <span class="text-xs font-semibold text-slate-400">/ ${s.new}</span>`)}
             </div>`;
+    }
+
+    /**
+     * Reading of the day: collapsed by default, so the practice stays above the fold on a phone.
+     * The two check questions reuse the trainer's mc renderer; answers are kept in progress.
+     */
+    function renderReading(el) {
+        const list = QS.READINGS || [];
+        const today = QS.date.today();
+        const reading = QS.reading.pick(list, QS.progress.load().readings, today);
+        if (!reading) {
+            el.innerHTML = '';
+            return;
+        }
+        const todays = () => {
+            const entry = QS.progress.load().readings[reading.id];
+            return entry && entry.date === today ? entry : null;
+        };
+        const topic = (QS.TOPIC_REGISTRY || []).find(t => t.id === reading.topic);
+        const started = !!todays();
+
+        el.innerHTML = `
+            <details data-testid="reading" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm"${started ? ' open' : ''}>
+                <summary data-testid="reading-summary" class="cursor-pointer p-4 sm:p-5 flex items-center gap-3">
+                    <span class="text-2xl leading-none" aria-hidden="true">📖</span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Читання дня · <span data-testid="reading-minutes">${reading.minutes} хв</span></span>
+                        <span data-testid="reading-title" class="block font-bold text-slate-900 dark:text-white leading-snug">${esc(reading.title)}</span>
+                    </span>
+                    <span data-ref="status" data-testid="reading-status" class="shrink-0 text-xs font-bold text-emerald-600 dark:text-emerald-400"></span>
+                </summary>
+                <div class="px-4 sm:px-5 pb-5 space-y-4">
+                    <article data-testid="reading-body" class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3 text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">${QS.util.blocks(reading.blocks)}</article>
+                    <div class="text-slate-500 dark:text-slate-400">${QS.util.refs(reading.refs)}</div>
+                    <div class="pt-2 font-bold text-slate-900 dark:text-white">🧠 Перевір себе</div>
+                    ${reading.questions.map((q, i) => `<div data-ref="q${i}" data-testid="reading-q-${i}" class="space-y-3"></div>`).join('')}
+                    <p data-ref="result" data-testid="reading-result" class="hidden text-sm font-bold" role="status"></p>
+                    ${topic ? `<a href="topic.html?id=${encodeURIComponent(topic.id)}" data-testid="reading-topic" class="inline-block text-sm font-bold text-teal-700 dark:text-teal-300 underline underline-offset-2">Більше практики: ${esc(topic.title)} →</a>` : ''}
+                </div>
+            </details>`;
+
+        const status = el.querySelector('[data-ref="status"]');
+        const result = el.querySelector('[data-ref="result"]');
+        const showStatus = () => {
+            const entry = todays();
+            if (!QS.reading.isDone(entry, reading)) return;
+            const right = reading.questions.filter((q, i) => entry.answers[i] === q.answer).length;
+            status.textContent = '✓ Прочитано';
+            result.classList.remove('hidden');
+            result.textContent = `Результат: ${right} з ${reading.questions.length}. ${right === reading.questions.length ? 'Чудово! 🎉' : 'Перечитай пояснення під варіантами — завтра буде нова ідея.'}`;
+        };
+
+        reading.questions.forEach((q, i) => {
+            const entry = todays();
+            const saved = entry && Number.isInteger(entry.answers[i]) ? { selected: entry.answers[i] } : null;
+            QS.kinds.mc.render(el.querySelector(`[data-ref="q${i}"]`), { ...q, explanation: [] }, {
+                saved,
+                complete: (res, { selected }) => {
+                    QS.progress.answerReading(reading.id, i, selected);
+                    showStatus();
+                }
+            });
+        });
+        showStatus();
     }
 
     /** Self-accepted answers ("my answer is right too"), ready to send for review. */
@@ -120,6 +187,7 @@
         };
         QS.progress.onChange(refresh);
         refresh();
+        renderReading(ref('reading'));
 
         const SESSION_KEY = 'daily';
 
@@ -168,6 +236,7 @@
                 if (window.confirm('Скинути весь прогрес? Цю дію не можна скасувати.')) {
                     QS.progress.reset(); // also drops saved sessions
                     startRound();
+                    renderReading(ref('reading'));
                     msg('Прогрес скинуто.');
                 }
             }
@@ -180,6 +249,7 @@
             if (ok) {
                 QS.session.clear(SESSION_KEY);
                 startRound();
+                renderReading(ref('reading'));
                 msg('Прогрес імпортовано.');
             } else {
                 msg('Не вдалося імпортувати: файл пошкоджений або не з цього застосунку.');

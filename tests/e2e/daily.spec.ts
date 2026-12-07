@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { readings, readyTopics } from '../helpers/data';
 
 /**
  * Daily practice: a fixed-size portion across topics and modes, then goal and streak.
@@ -88,5 +89,55 @@ test.describe('Progress backup', () => {
         await daily.importInput.setInputFiles({ name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{"version": 99}') });
         await expect(daily.message).toContainText('Не вдалося імпортувати');
         await expect(daily.today).toHaveText('1 / 10');
+    });
+});
+
+test.describe('reading of the day', () => {
+    const first = readings[0];
+    const wrong = (answer: number) => (answer + 1) % 4;
+
+    test('starts collapsed, opens to the article, and two answers mark it as read', async ({ daily, page }) => {
+        await daily.open();
+        const { reading } = daily;
+        await expect(reading.title).toHaveText(first.title);
+        await expect(reading.minutes).toHaveText(`${first.minutes} хв`);
+        // Collapsed: the practice stays above the fold on a phone.
+        await expect(reading.body).toBeHidden();
+        await expect(daily.practice.card).toBeInViewport();
+
+        await reading.summary.click();
+        await expect(reading.body).toBeVisible();
+        await expect(reading.topicLink).toHaveAttribute('href', `topic.html?id=${first.topic}`);
+        await expect(reading.topicLink).toContainText(readyTopics.find(t => t.id === first.topic)!.title);
+
+        await reading.option(0, first.questions[0].answer).click();
+        await expect(reading.status).toHaveText('');
+        await reading.option(1, first.questions[1].answer).click();
+        await expect(reading.status).toHaveText('✓ Прочитано');
+        await expect(reading.result).toContainText('Результат: 2 з 2');
+
+        // Answers are kept: after a reload the card is open with the same answers shown.
+        await page.reload();
+        await expect(reading.body).toBeVisible();
+        await expect(reading.status).toHaveText('✓ Прочитано');
+        await expect(reading.option(0, first.questions[0].answer)).toBeDisabled();
+    });
+
+    test('a wrong answer counts, and the next day brings the next reading', async ({ daily, page, storedProgress }) => {
+        await daily.open();
+        const { reading } = daily;
+        await reading.summary.click();
+        await reading.option(0, wrong(first.questions[0].answer)).click();
+        await reading.option(1, first.questions[1].answer).click();
+        await expect(reading.result).toContainText('Результат: 1 з 2');
+        // A reading is not a practice answer: the daily goal does not move.
+        await expect(daily.today).toHaveText('0 / 10');
+        expect((await storedProgress()).readings[first.id].date).toBe('2026-12-06');
+
+        await page.clock.setFixedTime(new Date('2026-12-07T10:00:00'));
+        await page.reload();
+        await expect(reading.title).toHaveText(readings[1].title);
+        await expect(reading.status).toHaveText('');
+        await expect(reading.body).toBeHidden();
     });
 });

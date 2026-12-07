@@ -194,7 +194,35 @@
             return !!state && typeof state === 'object' && state.version === 1 &&
                 !!state.cards && typeof state.cards === 'object' &&
                 !!state.days && typeof state.days === 'object' &&
-                (state.overrides === undefined || Array.isArray(state.overrides));
+                (state.overrides === undefined || Array.isArray(state.overrides)) &&
+                (state.readings === undefined || (!!state.readings && typeof state.readings === 'object' && !Array.isArray(state.readings)));
+        }
+    };
+
+    // ---------------------------------------------------------------
+    // Reading of the day: a short article and two check questions
+    // ---------------------------------------------------------------
+    QS.reading = {
+        /** A reading counts as read once every question has an answer. */
+        isDone(entry, reading) {
+            return !!entry && Array.isArray(entry.answers) &&
+                reading.questions.every((q, i) => Number.isInteger(entry.answers[i]));
+        },
+
+        /**
+         * Picks today's reading: the one started today stays (so finishing it doesn't swap it),
+         * otherwise the first one not finished yet, in list order; when all are read,
+         * the one read longest ago comes back.
+         * @param list   readings in display order
+         * @param state  { [readingId]: { date, answers } }
+         */
+        pick(list, state, today) {
+            if (!list.length) return null;
+            const started = list.find(r => state[r.id] && state[r.id].date === today);
+            if (started) return started;
+            const unread = list.find(r => !QS.reading.isDone(state[r.id], r));
+            if (unread) return unread;
+            return list.reduce((oldest, r) => (state[r.id].date < state[oldest.id].date ? r : oldest));
         }
     };
 
@@ -202,7 +230,7 @@
     // Storage-backed progress
     // ---------------------------------------------------------------
     const STORAGE_KEY = 'qs_progress_v1';
-    const emptyState = () => ({ version: 1, cards: {}, days: {}, overrides: [] });
+    const emptyState = () => ({ version: 1, cards: {}, days: {}, overrides: [], readings: {} });
     const listeners = [];
 
     function read() {
@@ -211,6 +239,7 @@
             const state = raw ? JSON.parse(raw) : null;
             if (!QS.srs.isValidState(state)) return emptyState();
             state.overrides = state.overrides || [];
+            state.readings = state.readings || {};
             return state;
         } catch (e) {
             return emptyState();
@@ -275,6 +304,20 @@
         addOverride(topicId, itemId, input) {
             const state = read();
             state.overrides.push({ key: QS.srs.key(topicId, itemId), input, day: QS.date.today() });
+            write(state);
+        },
+
+        /**
+         * Saves an answer to a reading's check question. Reading again on another day starts
+         * from scratch; today's answers stay, so a reload shows them.
+         */
+        answerReading(readingId, questionIndex, selected) {
+            const state = read();
+            const today = QS.date.today();
+            const prev = state.readings[readingId];
+            const entry = prev && prev.date === today ? prev : { date: today, answers: [] };
+            entry.answers[questionIndex] = selected;
+            state.readings[readingId] = entry;
             write(state);
         },
 
