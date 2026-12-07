@@ -98,13 +98,13 @@ QS.TOPIC_GROUPS = [
 
         // ---------- Cloud & Linux ----------
         T('infra', 'linux-cli', '🐧', 'Linux CLI', 'grep, tail -f, curl, jq, пайпи.', 'low'),
-        T('infra', 'cloud-basics', '☁️', 'Cloud для QA', 'Середовища й логи в AWS і GCP.', 'medium'),
+        T('infra', 'cloud-basics', '☁️', 'Cloud для QA', 'Середовища й логи в AWS і GCP.', 'medium', 'ready'),
 
         // ---------- AI in QA ----------
         T('ai', 'ai-review', '🔍', 'Рев\'ю AI-тестів', 'Пропущені негативи, хибні assertions, вигадані API.', 'high', 'ready'),
         T('ai', 'ai-prompting', '💬', 'Задачі для AI', 'Як ставити задачу AI для тест-дизайну й тестових даних.', 'high', 'ready'),
         T('ai', 'llm-testing', '🧪', 'Тестування LLM-фіч', 'Недетермінованість, галюцинації, prompt injection.', 'high', 'ready'),
-        T('ai', 'agents-mcp', '🕸️', 'Агенти й MCP', 'Агенти, skills і MCP як концепції.', 'medium'),
+        T('ai', 'agents-mcp', '🕸️', 'Агенти й MCP', 'Агенти, skills і MCP як концепції.', 'medium', 'ready'),
 
         // ---------- Interview ----------
         T('interview', 'interview-playwright', '🎭', 'Скринінг Playwright', 'Типові питання технічного скринінгу й план сильної відповіді.', 'high', 'ready'),
