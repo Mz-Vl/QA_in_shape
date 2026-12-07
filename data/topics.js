@@ -28,7 +28,7 @@ QS.TOPIC_GROUPS = [
     { id: 'perf', icon: '⚡', title: 'Performance', description: 'Види навантаження, p95, throughput, перший сценарій k6.' },
     { id: 'mobile', icon: '📱', title: 'Mobile QA', description: 'iOS і Android, пристрої й емулятори, переривання, логи.' },
     { id: 'infra', icon: '☁️', title: 'Cloud і Linux', description: 'Середовища, логи в хмарі, grep, tail, curl, jq.' },
-    { id: 'ai', icon: '🤖', title: 'AI у роботі QA', description: 'Рев\'ю згенерованих тестів, задачі для AI, тестування LLM-фіч, агенти й MCP.' },
+    { id: 'ai', icon: '🤖', title: 'AI у роботі QA', description: 'Рев\'ю згенерованих тестів, задачі для AI, тестування LLM-фіч, агенти й MCP, evals.' },
     { id: 'interview', icon: '🎤', title: 'Співбесіда', description: 'Технічний скринінг Playwright і типові QA-питання з планом відповіді.' }
 ];
 
@@ -105,9 +105,10 @@ QS.TOPIC_GROUPS = [
         T('ai', 'ai-prompting', '💬', 'Задачі для AI', 'Як ставити задачу AI для тест-дизайну й тестових даних.', 'high', 'ready'),
         T('ai', 'llm-testing', '🧪', 'Тестування LLM-фіч', 'Недетермінованість, галюцинації, prompt injection.', 'high', 'ready'),
         T('ai', 'agents-mcp', '🕸️', 'Агенти й MCP', 'Агенти, skills і MCP як концепції.', 'medium', 'ready'),
+        T('ai', 'ai-evals', '📏', 'AI evals', 'Датасети, grader-и, LLM-суддя, метрики, порівняння версій, evals для skills.', 'medium', 'ready'),
 
         // ---------- Interview ----------
         T('interview', 'interview-playwright', '🎭', 'Скринінг Playwright', 'Типові питання технічного скринінгу й план сильної відповіді.', 'high', 'ready'),
-        T('interview', 'interview-general', '🎤', 'Типові QA-питання', 'Коротко й по суті: план відповіді на часті питання.', 'medium')
+        T('interview', 'interview-general', '🎤', 'Типові QA-питання', 'Коротко й по суті: план відповіді на часті питання.', 'medium', 'ready')
     ];
 })();
