@@ -42,8 +42,8 @@ QS.TOPIC_GROUPS = [
         T('general', 'test-design', '📐', 'Тест-дизайн і тест-кейси', 'Класи еквівалентності, граничні значення, decision table, state transition, pairwise; test cases і checklists.', 'high', 'ready'),
         T('general', 'bug-reports', '🐞', 'Баг-репорти', 'Severity vs priority, хороший і поганий репорт, logs, HAR, відео.', 'high', 'ready'),
         T('general', 'regression-release', '🚦', 'Регресія й релізи', 'Regression і smoke, release acceptance, release criteria, risk-based testing.', 'high', 'ready'),
-        T('general', 'testing-basics', '🧱', 'Рівні й види тестування', 'Unit → E2E, функціональне й нефункціональне, SDLC і STLC.', 'medium'),
-        T('general', 'exploratory', '🧭', 'Exploratory testing', 'Charters, heuristics, сесії й нотатки.', 'medium'),
+        T('general', 'testing-basics', '🧱', 'Рівні й види тестування', 'Unit → E2E, функціональне й нефункціональне, SDLC і STLC.', 'medium', 'ready'),
+        T('general', 'exploratory', '🧭', 'Exploratory testing', 'Charters, heuristics, сесії й нотатки.', 'medium', 'ready'),
         T('general', 'qa-process', '🏗️', 'QA-процес з нуля', 'Карта функціональності й ризиків, test plan, метрики, що автоматизувати першим.', 'medium'),
         T('general', 'agile-jira', '🔁', 'Agile, Scrum і Jira', 'Ритуали, DoR і DoD, роль QA в команді.', 'medium'),
         T('general', 'bdd-gherkin', '🥒', 'BDD і Gherkin', 'Читати й писати сценарії Given / When / Then.', 'low'),
@@ -76,8 +76,8 @@ QS.TOPIC_GROUPS = [
         T('playwright', 'pw-config', '⚙️', 'Config і паралельність', 'projects, retries, workers, baseURL, шардинг.', 'high', 'ready'),
         T('playwright', 'pw-network-api', '🌐', 'API, мережа й storageState', 'request, page.route, моки, авторизація через storageState.', 'high', 'ready'),
         T('playwright', 'pw-debug-flaky', '🐛', 'Дебаг і flaky-тести', 'Trace viewer, причини нестабільності, антипатерни.', 'high', 'ready'),
-        T('playwright', 'pw-complex-ui', '🧱', 'Складні UI', 'iframes, нові вкладки, завантаження файлів, великі таблиці, real-time.', 'medium'),
-        T('playwright', 'pw-visual', '🖼️', 'Visual comparisons', 'toHaveScreenshot і його підводні камені.', 'low'),
+        T('playwright', 'pw-complex-ui', '🧱', 'Складні UI', 'iframes, нові вкладки, завантаження файлів, великі таблиці, real-time.', 'medium', 'ready'),
+        T('playwright', 'pw-visual', '🖼️', 'Visual comparisons', 'toHaveScreenshot і його підводні камені.', 'low', 'ready'),
         T('playwright', 'pw-agents', '🤖', 'Playwright MCP і агенти', 'Що агент робить добре і де помиляється.', 'medium'),
 
         // ---------- CI/CD & test architecture ----------
