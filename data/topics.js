@@ -78,7 +78,7 @@ QS.TOPIC_GROUPS = [
         T('playwright', 'pw-debug-flaky', '🐛', 'Дебаг і flaky-тести', 'Trace viewer, причини нестабільності, антипатерни.', 'high', 'ready'),
         T('playwright', 'pw-complex-ui', '🧱', 'Складні UI', 'iframes, нові вкладки, завантаження файлів, великі таблиці, real-time.', 'medium', 'ready'),
         T('playwright', 'pw-visual', '🖼️', 'Visual comparisons', 'toHaveScreenshot і його підводні камені.', 'low', 'ready'),
-        T('playwright', 'pw-agents', '🤖', 'Playwright MCP і агенти', 'Що агент робить добре і де помиляється.', 'medium'),
+        T('playwright', 'pw-agents', '🤖', 'Playwright MCP і агенти', 'Що агент робить добре і де помиляється.', 'medium', 'ready'),
 
         // ---------- CI/CD & test architecture ----------
         T('ci-arch', 'github-actions', '🚀', 'GitHub Actions і CI', 'Workflow, matrix, шардинг, артефакти; Jenkins і GitLab як концепції.', 'high', 'ready'),
@@ -97,7 +97,7 @@ QS.TOPIC_GROUPS = [
         T('mobile', 'mobile-basics', '📱', 'Основи Mobile QA', 'iOS і Android, пристрої й емулятори, переривання, Appium і Maestro.', 'high', 'ready'),
 
         // ---------- Cloud & Linux ----------
-        T('infra', 'linux-cli', '🐧', 'Linux CLI', 'grep, tail -f, curl, jq, пайпи.', 'low'),
+        T('infra', 'linux-cli', '🐧', 'Linux CLI', 'grep, tail -f, curl, jq, пайпи.', 'low', 'ready'),
         T('infra', 'cloud-basics', '☁️', 'Cloud для QA', 'Середовища й логи в AWS і GCP.', 'medium', 'ready'),
 
         // ---------- AI in QA ----------
