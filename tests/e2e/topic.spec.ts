@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures';
-import { readyTopics, plannedTopics, topics } from '../helpers/data';
+import { readyTopics, plannedTopics, topics, plain } from '../helpers/data';
 
 const entry = readyTopics[0];
 const data = topics[entry.id];
@@ -10,6 +10,29 @@ test.describe('Topic page', () => {
         await expect(topic.section('theory')).toBeVisible();
         await expect(topic.tab('theory')).toHaveAttribute('aria-selected', 'true');
         await expect(topic.theorySources.getByRole('link')).toHaveCount(data.sources.length);
+    });
+
+    test('"in plain words" comes first: the analogy is visible without opening a section', async ({ topic }) => {
+        await topic.open(entry.id);
+        await expect(topic.theorySimple).toBeVisible();
+        await expect(topic.theorySimple).toContainText('Простими словами');
+        await expect(topic.theorySimpleText).toHaveText(plain(data.simple!.analogy));
+        await expect(topic.theorySimpleQa).toHaveText(`🎯 Навіщо це QA: ${plain(data.simple!.qa)}`);
+        // Above the sections, so it is read before the reference text.
+        const simpleBox = (await topic.theorySimple.boundingBox())!;
+        const firstSection = (await topic.theoryToggle(0).boundingBox())!;
+        expect(simpleBox.y).toBeLessThan(firstSection.y);
+    });
+
+    test('a section opens with its analogy before the precise text', async ({ topic }) => {
+        const i = data.intro.findIndex(s => s.blocks.some(b => typeof b === 'object' && 'simple' in b));
+        const block = data.intro[i].blocks[0] as { simple: string };
+        await topic.open(entry.id);
+        await topic.theoryToggle(i).click();
+        const panel = topic.theoryPanel(i);
+        await expect(panel.getByTestId('simple-block-text')).toHaveText(plain(block.simple));
+        // The analogy is the first thing in the panel.
+        await expect(panel.locator(':scope > *').first()).toHaveAttribute('data-testid', 'simple-block');
     });
 
     test('theory sections open right under their title, one by one', async ({ topic }) => {

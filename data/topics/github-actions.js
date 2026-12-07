@@ -34,6 +34,10 @@
         // -------------------------------------------------------------
         // Theory
         // -------------------------------------------------------------
+        simple: {
+            analogy: "CI — як контроль якості на конвеєрі заводу: кожна нова деталь (коміт) автоматично проходить перевірки, перш ніж потрапити на склад (main). GitHub Actions — сам конвеєр, а workflow — інструкція для нього.",
+            qa: "тести мають цінність, лише коли запускаються самі й на кожну зміну. CI робить їх сторожем, а не інструментом, про який згадують перед релізом."
+        },
         intro: [
             {
                 title: "Анатомія workflow",
@@ -70,6 +74,7 @@
             {
                 title: "Matrix і шардинг",
                 blocks: [
+                    { simple: "Matrix — як перевірити той самий рецепт у трьох духовках одночасно. Шардинг — як розділити 300 тарілок між чотирма посудомийниками: кожен миє свою чверть." },
                     "Matrix запускає той самий job з різними значеннями: браузери, версії Node, шарди.",
                     { code: "jobs:\n  test:\n    runs-on: ubuntu-latest\n    strategy:\n      fail-fast: false\n      matrix:\n        shardIndex: [1, 2, 3, 4]\n        shardTotal: [4]\n    steps:\n      # checkout, setup-node, npm ci, playwright install ...\n      - run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}\n      - uses: actions/upload-artifact@v4\n        if: ${{ !cancelled() }}\n        with:\n          name: blob-report-${{ matrix.shardIndex }}\n          path: blob-report/\n  merge-reports:\n    needs: [test]\n    if: ${{ !cancelled() }}\n    runs-on: ubuntu-latest\n    steps:\n      # checkout, setup-node, npm ci ...\n      - uses: actions/download-artifact@v4\n        with:\n          path: all-blob-reports\n          pattern: blob-report-*\n          merge-multiple: true\n      - run: npx playwright merge-reports --reporter html ./all-blob-reports" },
                     "`fail-fast: false` — інакше падіння одного шарда **скасує** решту, і звіт буде неповним. Репортер шардів — `blob` (у конфігу: `reporter: process.env.CI ? 'blob' : 'html'`)."
@@ -78,6 +83,7 @@
             {
                 title: "Секрети, кеш, concurrency",
                 blocks: [
+                    { simple: "Секрет — як ключ у сейфі: інструкція (workflow) каже «візьми ключ із сейфа», але сам ключ ніде не записаний. Кеш — як заготовки з минулої зміни: не треба щоразу заново встановлювати залежності." },
                     { list: [
                         "**Секрети** — Settings → Secrets and variables → Actions; у workflow: `env: TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}`. У логах маскуються, але `echo` у файл чи base64 маскування обійде. Для PR з **форків** секрети недоступні.",
                         "**Кеш**: `setup-node` з `cache: npm` кешує завантажені пакети. Браузери Playwright кешувати не радять: відновлення з кешу займає приблизно стільки ж, скільки завантаження, а системні залежності все одно ставити.",

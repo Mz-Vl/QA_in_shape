@@ -41,6 +41,7 @@
                         ${counts.map(c => `<span class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-800/80">${c.icon} ${esc(c.label)}: ${c.n}</span>`).join('')}
                     </div>
                 </div>
+                ${topic.simple ? QS.util.simple(topic.simple.analogy, topic.simple.qa, 'theory-simple') : ''}
                 <div class="space-y-2" data-testid="theory-sections">
                     ${sections.map((s, i) => `
                         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">

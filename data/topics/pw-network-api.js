@@ -29,6 +29,10 @@
         // -------------------------------------------------------------
         // Theory
         // -------------------------------------------------------------
+        simple: {
+            analogy: "Тест через UI — як перевіряти ресторан, сівши за столик. API-тест — як зайти на кухню з чорного входу й одразу спитати кухаря. `page.route` — як підмінити страву дорогою до столика, щоб побачити, як відреагує гість.",
+            qa: "API-виклики роблять тести швидшими (підготовка даних без кліків), а моки відтворюють стани, яких на stage не дочекаєшся."
+        },
         intro: [
             {
                 title: "API-тести: fixture request",
@@ -59,6 +63,7 @@
             {
                 title: "page.route: моки",
                 blocks: [
+                    { simple: "Мок — як манекен у примірочній: зручно приміряти одяг (UI) у будь-якому стані, але це не жива людина. Хоча б кілька тестів мають іти зі справжнім бекендом." },
                     "`page.route(url, handler)` перехоплює запити **сторінки**. Обробник вирішує, що з запитом робити.",
                     { code: "await page.route('**/api/products', route =>\n  route.fulfill({ json: [{ id: 1, name: 'Чай' }] })\n);\nawait page.goto('/shop');\nawait expect(page.getByRole('listitem')).toHaveText(['Чай']);" },
                     { list: [
@@ -89,6 +94,7 @@
             {
                 title: "Авторизація: storageState",
                 blocks: [
+                    { simple: "storageState — як браслет на фестивалі: отримав його раз на вході — і далі проходиш до сцен без черги. Тести беруть збережений стан замість логіну в кожному." },
                     "Логінитися через UI в кожному тесті — довго. Залогінься **один раз** у setup-проєкті й збережи cookies та localStorage у файл.",
                     { code: "// auth.setup.ts\nsetup('authenticate', async ({ page }) => {\n  await page.goto('/login');\n  await page.getByLabel('Email').fill(process.env.USER_EMAIL!);\n  await page.getByLabel('Пароль').fill(process.env.USER_PASSWORD!);\n  await page.getByRole('button', { name: 'Увійти' }).click();\n  await expect(page.getByText('Мій кабінет')).toBeVisible();\n  await page.context().storageState({ path: 'playwright/.auth/user.json' });\n});" },
                     { code: "// playwright.config.ts → projects\n{ name: 'setup', testMatch: /.*\\.setup\\.ts/ },\n{\n  name: 'chromium',\n  use: { storageState: 'playwright/.auth/user.json' },\n  dependencies: ['setup'],\n}," },

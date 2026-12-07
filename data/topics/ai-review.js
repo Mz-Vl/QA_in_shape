@@ -32,6 +32,10 @@
         // -------------------------------------------------------------
         // Theory
         // -------------------------------------------------------------
+        simple: {
+            analogy: "Рев'ю AI-тестів — як перевіряти твір учня, який пише дуже впевнено й гарно, але інколи вигадує факти. Гладкий текст ще не означає правильний.",
+            qa: "AI пише тести швидко, але відповідальність за те, що вони справді перевіряють, лишається на тобі."
+        },
         intro: [
             {
                 title: "Чому це окреме вміння",
@@ -65,6 +69,7 @@
             {
                 title: "Слабкі й хибні assertions",
                 blocks: [
+                    { simple: "Слабка перевірка — як охоронець, що дивиться лише, чи є в людини обличчя. `toBeTruthy()` на непорожньому рядку пройде завжди, навіть коли там «Помилка»." },
                     { code: "expect(page.getByRole('alert')).toBeTruthy();           // a locator object is always truthy\nexpect(rows).toBeDefined();                                // always defined\nexpect(await btn.isVisible()).toBe(true);                  // no waiting: flaky\nawait page.getByLabel('Name').fill('Ann');\nawait expect(page.getByLabel('Name')).toHaveValue('Ann');  // checks what we just typed\nexpect(page.url()).toContain('/dashboard');                // read before navigation finishes" },
                     { list: [
                         "web-first assertions з `await`: `toBeVisible`, `toHaveText`, `toHaveURL`, `toHaveCount` — чекають і повторюють;",
@@ -91,6 +96,7 @@
             {
                 title: "Тест під баг і мок того, що тестуємо",
                 blocks: [
+                    { simple: "Мок того, що тестуєш, — як іспит, де учень сам пише і питання, і відповіді: завжди «відмінно», але нічого не перевірено." },
                     "Попроси AI «виправити тест, що падає», — і він часто змінить **очікування** на фактичний результат. Тест стає зеленим і **закріплює баг**. Падіння тесту — спершу питання до вимог: баг продукту чи помилка тесту?",
                     { code: "// test name: '10% discount from 1000 UAH'\n// AI 'fix': the app shows 1000 ₴, so the expectation now matches\nawait expect(page.getByTestId('total')).toHaveText('1000 ₴');" },
                     { list: [
