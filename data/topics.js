@@ -85,13 +85,13 @@ QS.TOPIC_GROUPS = [
         T('ci-arch', 'test-strategy', '🔺', 'Стратегія тестування', 'Піраміда тестів, що автоматизувати, а що ні.', 'high', 'ready'),
         T('ci-arch', 'test-architecture', '🏛️', 'Структура автотестів', 'Структура проєкту, test data, конфіги середовищ.', 'medium', 'ready'),
         T('ci-arch', 'docker', '🐳', 'Docker для тестів', 'Запуск у контейнері, docker compose для залежностей.', 'medium', 'ready'),
-        T('ci-arch', 'reporting', '📊', 'Репорти', 'Allure, HTML report, що має бути у звіті.', 'medium'),
+        T('ci-arch', 'reporting', '📊', 'Репорти', 'Allure, HTML report, що має бути у звіті.', 'medium', 'ready'),
 
         // ---------- Git ----------
         T('git', 'git-daily', '🌿', 'Git щодня', 'branch, rebase vs merge, конфлікти, stash, PR-рев\'ю.', 'high', 'ready'),
 
         // ---------- Performance ----------
-        T('perf', 'perf-basics', '⚡', 'Основи performance', 'load, stress, spike, soak; p95, throughput, error rate; k6.', 'medium'),
+        T('perf', 'perf-basics', '⚡', 'Основи performance', 'load, stress, spike, soak; p95, throughput, error rate; k6.', 'medium', 'ready'),
 
         // ---------- Mobile ----------
         T('mobile', 'mobile-basics', '📱', 'Основи Mobile QA', 'iOS і Android, пристрої й емулятори, переривання, Appium і Maestro.', 'high', 'ready'),
