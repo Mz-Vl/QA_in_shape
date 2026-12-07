@@ -44,8 +44,8 @@ QS.TOPIC_GROUPS = [
         T('general', 'regression-release', '🚦', 'Регресія й релізи', 'Regression і smoke, release acceptance, release criteria, risk-based testing.', 'high', 'ready'),
         T('general', 'testing-basics', '🧱', 'Рівні й види тестування', 'Unit → E2E, функціональне й нефункціональне, SDLC і STLC.', 'medium', 'ready'),
         T('general', 'exploratory', '🧭', 'Exploratory testing', 'Charters, heuristics, сесії й нотатки.', 'medium', 'ready'),
-        T('general', 'qa-process', '🏗️', 'QA-процес з нуля', 'Карта функціональності й ризиків, test plan, метрики, що автоматизувати першим.', 'medium'),
-        T('general', 'agile-jira', '🔁', 'Agile, Scrum і Jira', 'Ритуали, DoR і DoD, роль QA в команді.', 'medium'),
+        T('general', 'qa-process', '🏗️', 'QA-процес з нуля', 'Карта функціональності й ризиків, test plan, метрики, що автоматизувати першим.', 'medium', 'ready'),
+        T('general', 'agile-jira', '🔁', 'Agile, Scrum і Jira', 'Ритуали, DoR і DoD, роль QA в команді.', 'medium', 'ready'),
         T('general', 'bdd-gherkin', '🥒', 'BDD і Gherkin', 'Читати й писати сценарії Given / When / Then.', 'low'),
 
         // ---------- Web & API ----------
