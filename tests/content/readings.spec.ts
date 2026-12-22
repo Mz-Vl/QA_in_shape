@@ -4,6 +4,9 @@
  */
 import { test, expect } from '@playwright/test';
 import { readings, readyTopics, type Block } from '../helpers/data';
+import { loadQS } from '../helpers/qs';
+
+const { QS } = loadQS();
 
 const isText = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
 const ready = new Set(readyTopics.map(t => t.id));
@@ -40,6 +43,10 @@ for (const r of readings) {
         test('article: valid blocks, one short read', () => {
             expect(r.blocks.length).toBeGreaterThan(0);
             for (const b of r.blocks) {
+                if (typeof b === 'object' && 'diagram' in b) {
+                    expect(QS.diagrams[b.diagram], `${r.id}: unknown diagram "${b.diagram}"`).toBeDefined();
+                    continue;
+                }
                 const ok = isText(b) || (typeof b === 'object' && (isText((b as any).code) || isText((b as any).h) ||
                     (Array.isArray((b as any).list) && (b as any).list.length > 0 && (b as any).list.every(isText))));
                 expect(ok, `${r.id}: unknown or empty block ${JSON.stringify(b)}`).toBe(true);

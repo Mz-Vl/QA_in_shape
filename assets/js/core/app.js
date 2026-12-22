@@ -92,6 +92,26 @@ window.QS = window.QS || {};
         },
 
         /**
+         * A small table: a decision table, a pairwise set, a matrix. The first column holds row headers.
+         * Scrolls horizontally on a narrow phone instead of squeezing the cells.
+         */
+        table({ head, rows, caption }) {
+            const rich = QS.util.rich;
+            return `
+                <figure data-testid="table-block" class="my-1 space-y-1.5">
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-xs sm:text-sm">
+                            <thead><tr>${head.map(h => `<th scope="col" class="px-2.5 py-2 text-left font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800">${rich(h)}</th>`).join('')}</tr></thead>
+                            <tbody>${rows.map(r => `<tr class="border-t border-slate-200 dark:border-slate-700">${r.map((c, i) => i === 0
+                                ? `<th scope="row" class="px-2.5 py-2 text-left font-semibold align-top text-slate-800 dark:text-slate-100">${rich(c)}</th>`
+                                : `<td class="px-2.5 py-2 align-top">${rich(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                        </table>
+                    </div>
+                    ${caption ? `<figcaption class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">${rich(caption)}</figcaption>` : ''}
+                </figure>`;
+        },
+
+        /**
          * "In plain words": an everyday analogy for an abstract idea, and optionally why it matters
          * to a QA engineer. Styled apart from the reference text, so it is easy to find and to skip.
          */
@@ -107,7 +127,8 @@ window.QS = window.QS || {};
         /**
          * Explanation as separate logical blocks, so ideas never merge into one long paragraph.
          * A block is a string (paragraph), { code, lang? } (code block), { list: [] }, { h } (subheading)
-         * or { simple, qa? } (an analogy "in plain words", see simple()).
+         * { simple, qa? } (an analogy "in plain words", see simple()), { table: { head, rows, caption? } }
+         * or { diagram: id } (an SVG picture from assets/js/core/diagrams.js; empty if that script isn't loaded).
          * Use inside a container with vertical spacing (e.g. space-y-2).
          */
         blocks(list) {
@@ -116,6 +137,8 @@ window.QS = window.QS || {};
                 if (typeof b === 'string') return `<p>${QS.util.rich(b)}</p>`;
                 if (b.code != null) return QS.util.codeBlock(b.code);
                 if (b.simple) return QS.util.simple(b.simple, b.qa);
+                if (b.table) return QS.util.table(b.table);
+                if (b.diagram) return QS.util.diagram ? QS.util.diagram(b.diagram) : '';
                 if (b.list) return `<ul class="list-disc pl-5 space-y-1">${b.list.map(li => `<li>${QS.util.rich(li)}</li>`).join('')}</ul>`;
                 if (b.h) return `<p class="font-bold text-slate-900 dark:text-white">${QS.util.rich(b.h)}</p>`;
                 return '';

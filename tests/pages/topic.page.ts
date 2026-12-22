@@ -61,6 +61,11 @@ export class TopicPage {
     theoryPanel(i: number) {
         return this.page.getByTestId(`theory-panel-${i}`);
     }
+
+    /** A diagram figure inside the theory, by its id in QS.diagrams. */
+    diagram(id: string) {
+        return this.section('theory').locator(`[data-testid="diagram"][data-diagram="${id}"]`);
+    }
 }
 
 /**

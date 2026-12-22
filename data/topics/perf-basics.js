@@ -85,6 +85,7 @@
                         "`check()` — перевірки відповіді; `sleep()` — **think time**, пауза як у реального користувача;",
                         "запуск: `k6 run script.js`; змінні: `k6 run -e BASE_URL=... script.js` → `__ENV.BASE_URL`."
                     ] },
+                    { diagram: "perf-profiles" },
                     { code: "import http from 'k6/http';\nimport { check, sleep } from 'k6';\n\nexport const options = {\n  stages: [\n    { duration: '2m', target: 50 },\n    { duration: '5m', target: 50 },\n    { duration: '1m', target: 0 },\n  ],\n  thresholds: {\n    http_req_duration: ['p(95)<300'],\n    http_req_failed: ['rate<0.01'],\n  },\n};\n\nexport default function () {\n  const res = http.get(`${__ENV.BASE_URL}/api/products`);\n  check(res, { 'status is 200': (r) => r.status === 200 });\n  sleep(1);\n}" }
                 ]
             },

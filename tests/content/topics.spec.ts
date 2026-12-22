@@ -11,7 +11,7 @@ import fs from 'fs';
 import path from 'path';
 import ts from 'typescript';
 import vm from 'vm';
-import { registry, groups, topics, readyTopics, plannedTopics, ROOT, plain, type Item, type Block, type Ref } from '../helpers/data';
+import { registry, groups, topics, readyTopics, plannedTopics, readings, ROOT, plain, type Item, type Block, type Ref, type TableBlock } from '../helpers/data';
 import { loadQS } from '../helpers/qs';
 import { yamlProblems } from '../helpers/yaml-lint';
 import { shellProblems } from '../helpers/shell-lint';
@@ -29,9 +29,29 @@ const BLANK = '{{blank}}';
 
 const isText = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
 
+/** A table block: a header, rows of the same width, filled cells (the top-left corner may be empty). */
+function expectTable(t: TableBlock, where: string) {
+    expect(Array.isArray(t.head) && t.head.length >= 2, `${where}: table needs a header of 2+ columns`).toBe(true);
+    expect(Array.isArray(t.rows) && t.rows.length > 0, `${where}: table needs rows`).toBe(true);
+    t.head.slice(1).forEach((h, i) => expect(isText(h), `${where}: header cell ${i + 1} is empty`).toBe(true));
+    t.rows.forEach((r, i) => {
+        expect(r.length, `${where}: row ${i} has ${r.length} cells, header has ${t.head.length}`).toBe(t.head.length);
+        r.forEach((c, j) => expect(isText(c), `${where}: row ${i} cell ${j} is empty`).toBe(true));
+    });
+    if (t.caption !== undefined) expect(isText(t.caption), `${where}: empty table caption`).toBe(true);
+}
+
 function expectBlocks(blocks: Block[], where: string) {
     expect(Array.isArray(blocks) && blocks.length > 0, `${where}: needs at least one block`).toBe(true);
     for (const b of blocks) {
+        if (typeof b === 'object' && 'diagram' in b) {
+            expect(QS.diagrams[b.diagram], `${where}: unknown diagram "${b.diagram}" (see assets/js/core/diagrams.js)`).toBeDefined();
+            continue;
+        }
+        if (typeof b === 'object' && 'table' in b) {
+            expectTable(b.table, where);
+            continue;
+        }
         const ok = isText(b) || (typeof b === 'object' && (isText((b as any).code) || isText((b as any).h) || isText((b as any).simple) ||
             (Array.isArray((b as any).list) && (b as any).list.length > 0 && (b as any).list.every(isText))));
         expect(ok, `${where}: unknown or empty block ${JSON.stringify(b)}`).toBe(true);
@@ -142,6 +162,13 @@ const allAnalogies = readyTopics.flatMap(e => {
     if (!t) return [];
     const sections = t.intro.flatMap(s => s.blocks.filter((b): b is { simple: string } => typeof b === 'object' && 'simple' in b).map(b => b.simple));
     return [t.simple?.analogy, ...sections].filter(isText).map(text => ({ topic: e.id, text: text as string }));
+});
+
+test('every diagram is used by some theory section or reading', () => {
+    // An unused picture is dead code that nobody looks at or keeps correct.
+    const blocks = [...readyTopics.flatMap(e => (topics[e.id]?.intro || []).flatMap(s => s.blocks)), ...readings.flatMap(r => r.blocks)];
+    const used = new Set(blocks.filter((b): b is { diagram: string } => typeof b === 'object' && 'diagram' in b).map(b => b.diagram));
+    expect(Object.keys(QS.diagrams).filter(id => !used.has(id)), 'diagrams nobody uses').toEqual([]);
 });
 
 test('"in plain words" analogies are not copied between topics', () => {

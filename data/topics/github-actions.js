@@ -44,7 +44,8 @@
                 blocks: [
                     "Workflow — YAML-файл у `.github/workflows/`. **Події** (`on`) запускають **jobs**; job виконується на **runner** і складається з **steps**: `uses` — готова action, `run` — shell-команда.",
                     { code: "name: e2e\non:\n  pull_request:\n  push:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n          cache: npm\n      - run: npm ci\n      - run: npx playwright install --with-deps\n      - run: npx playwright test\n      - uses: actions/upload-artifact@v4\n        if: ${{ !cancelled() }}\n        with:\n          name: playwright-report\n          path: playwright-report/\n          retention-days: 14" },
-                    "Jobs за замовчуванням ідуть **паралельно** на різних машинах; порядок задає `needs: [build]`. Кроки одного job — по черзі, на одній машині."
+                    "Jobs за замовчуванням ідуть **паралельно** на різних машинах; порядок задає `needs: [build]`. Кроки одного job — по черзі, на одній машині.",
+                    { diagram: "ci-pipeline" },
                 ]
             },
             {
