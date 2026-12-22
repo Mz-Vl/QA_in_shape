@@ -45,6 +45,7 @@
                 title: "Власна fixture: test.extend і use",
                 blocks: [
                     { code: "import { test as base } from '@playwright/test';\nimport { TodoPage } from './todo-page';\n\nexport const test = base.extend<{ todoPage: TodoPage }>({\n  todoPage: async ({ page }, use) => {\n    const todoPage = new TodoPage(page);   // setup\n    await todoPage.goto();\n    await use(todoPage);                   // the test runs here\n    await todoPage.removeAll();            // teardown\n  },\n});\nexport { expect } from '@playwright/test';" },
+                    { diagram: "fixture-lifecycle" },
                     "Усе до `await use(value)` — setup, після — teardown. Teardown виконується, **навіть якщо тест упав**.",
                     "Без `await` перед `use` teardown почнеться одразу, ще поки тест іде."
                 ]

@@ -65,6 +65,7 @@
                     "1. Увесь **синхронний** код поточного кроку.",
                     "2. **Мікрозадачі**: обробники promise (`then`, продовження після `await`), `queueMicrotask` — поки черга не спорожніє.",
                     "3. Одна **макрозадача**: `setTimeout`, `setInterval`, події, I/O. Потім знову мікрозадачі.",
+                    { diagram: "event-loop" },
                     { code: "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');\n// A, D, C, B" },
                     "`setTimeout(fn, 0)` не означає «одразу»: лише «не раніше ніж через 0 мс і після мікрозадач»."
                 ]

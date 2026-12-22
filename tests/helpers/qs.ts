@@ -10,7 +10,7 @@ import vm from 'vm';
 export const ROOT = path.resolve(__dirname, '../..');
 
 /** Core scripts with pure logic, in page load order. */
-const CORE = ['assets/js/core/app.js', 'assets/js/core/progress.js', 'assets/js/core/code.js'];
+const CORE = ['assets/js/core/app.js', 'assets/js/core/diagrams.js', 'assets/js/core/progress.js', 'assets/js/core/code.js'];
 
 /** An in-memory localStorage, so storage-backed code runs unchanged. */
 export function memoryStorage() {

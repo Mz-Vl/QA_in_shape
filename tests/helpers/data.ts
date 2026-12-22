@@ -14,7 +14,8 @@ export type RegistryEntry = { id: string; group: string; file: string; icon: str
 export type TopicGroup = { id: string; title: string; icon: string; description: string };
 export type Ref = { title: string; url: string };
 export type Option = { text: string; why: string };
-export type Block = string | { code: string } | { list: string[] } | { h: string } | { simple: string; qa?: string };
+export type TableBlock = { head: string[]; rows: string[][]; caption?: string };
+export type Block = string | { code: string } | { list: string[] } | { h: string } | { simple: string; qa?: string } | { diagram: string } | { table: TableBlock };
 
 type Base = { id: string; level: 'basic' | 'advanced'; category: string; refs: Ref[] };
 export type McItem = Base & { type: 'mc'; scenario?: string; question: string; snippet?: string; snippetLang?: string; runnable?: boolean; codeOptions?: boolean; codeLang?: string; options: Option[]; answer: number; explanation: Block[] };

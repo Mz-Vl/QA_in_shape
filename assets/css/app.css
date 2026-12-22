@@ -25,3 +25,85 @@ body {
 :where(.hidden) {
     display: none;
 }
+
+/* Diagrams (assets/js/core/diagrams.js): semantic colors that follow the light and dark theme.
+   Plain CSS rather than Tailwind classes, so an SVG looks the same with or without the CDN. */
+.qs-dg {
+    --dg-ink: #334155; --dg-muted: #94a3b8; --dg-line: #cbd5e1; --dg-box: #ffffff; --dg-bg: #f8fafc;
+    --dg-ok: #059669; --dg-ok-bg: #d1fae5; --dg-bad: #e11d48; --dg-bad-bg: #ffe4e6;
+    --dg-acc: #0d9488; --dg-acc-bg: #ccfbf1; --dg-warn: #d97706; --dg-warn-bg: #fef3c7;
+    background: var(--dg-bg);
+}
+.dark .qs-dg {
+    --dg-ink: #e2e8f0; --dg-muted: #64748b; --dg-line: #475569; --dg-box: #0f172a; --dg-bg: #1e293b;
+    --dg-ok: #34d399; --dg-ok-bg: #064e3b; --dg-bad: #fb7185; --dg-bad-bg: #4c0519;
+    --dg-acc: #2dd4bf; --dg-acc-bg: #134e4a; --dg-warn: #fbbf24; --dg-warn-bg: #451a03;
+}
+.qs-dg svg { font-family: inherit; }
+.qs-dg .t { fill: var(--dg-ink); font-size: 11px; }
+.qs-dg .t-s { font-size: 10px; }
+.qs-dg .t-b { font-weight: 700; }
+.qs-dg .t-m { fill: var(--dg-muted); }
+.qs-dg .t-ok { fill: var(--dg-ok); }
+.qs-dg .t-bad { fill: var(--dg-bad); }
+.qs-dg .t-acc { fill: var(--dg-acc); }
+.qs-dg .f-none { fill: none; }
+.qs-dg .f-box { fill: var(--dg-box); }
+.qs-dg .f-bg { fill: var(--dg-bg); }
+.qs-dg .f-ink { fill: var(--dg-ink); }
+.qs-dg .f-ok { fill: var(--dg-ok); }
+.qs-dg .f-bad { fill: var(--dg-bad); }
+.qs-dg .f-acc { fill: var(--dg-acc); }
+.qs-dg .f-okbg { fill: var(--dg-ok-bg); }
+.qs-dg .f-badbg { fill: var(--dg-bad-bg); }
+.qs-dg .f-accbg { fill: var(--dg-acc-bg); }
+.qs-dg .f-warnbg { fill: var(--dg-warn-bg); }
+.qs-dg .s-ink { stroke: var(--dg-ink); }
+.qs-dg .s-line { stroke: var(--dg-line); }
+.qs-dg .s-muted { stroke: var(--dg-muted); }
+.qs-dg .s-ok { stroke: var(--dg-ok); }
+.qs-dg .s-bad { stroke: var(--dg-bad); }
+.qs-dg .s-acc { stroke: var(--dg-acc); }
+.qs-dg .s-warn { stroke: var(--dg-warn); }
+.qs-dg .dash { stroke-dasharray: 5 4; }
+
+/* Animated diagrams. The static picture (no animation) is the final frame: highlights hidden,
+   output complete, commits in place. Motion only when the user hasn't asked for less of it. */
+.qs-dg .a-hl1, .qs-dg .a-hl2, .qs-dg .a-hl3,
+.qs-dg .a-st1, .qs-dg .a-st2, .qs-dg .a-st3, .qs-dg .a-st4 { opacity: 0; }
+.dg-toggle { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .dg-toggle { display: inline-block; }
+    .dg-run .a-hl1 { animation: dg-hl1 8s ease-in-out 3; }
+    .dg-run .a-hl2 { animation: dg-hl2 8s ease-in-out 3; }
+    .dg-run .a-hl3 { animation: dg-hl3 8s ease-in-out 3; }
+    .dg-run .a-o1 { animation: dg-o1 8s ease-out 3 both; }
+    .dg-run .a-o2 { animation: dg-o2 8s ease-out 3 both; }
+    .dg-run .a-o3 { animation: dg-o3 8s ease-out 3 both; }
+    .dg-run .a-o4 { animation: dg-o4 8s ease-out 3 both; }
+    .dg-run .a-st1 { animation: dg-st1 9s ease-in-out 3; }
+    .dg-run .a-st2 { animation: dg-st2 9s ease-in-out 3; }
+    .dg-run .a-st3 { animation: dg-st3 9s ease-in-out 3; }
+    .dg-run .a-st4 { animation: dg-st4 9s ease-in-out 3; }
+    .dg-run .a-inv { animation: dg-inv 9s ease-in-out 3 both; }
+    .dg-run .a-move { animation: dg-move 6s ease-in-out 3 both; }
+    .dg-run .a-link { animation: dg-link 6s ease-in-out 3 both; }
+    .dg-paused * { animation-play-state: paused !important; }
+}
+/* Event loop: stack → microtasks → one macrotask; output A, D, then C, then B. */
+@keyframes dg-hl1 { 0%, 2% { opacity: 0; } 5%, 28% { opacity: 1; } 32%, 100% { opacity: 0; } }
+@keyframes dg-hl2 { 0%, 32% { opacity: 0; } 35%, 48% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes dg-hl3 { 0%, 52% { opacity: 0; } 55%, 68% { opacity: 1; } 72%, 100% { opacity: 0; } }
+@keyframes dg-o1 { 0%, 10% { opacity: 0; } 13%, 100% { opacity: 1; } }
+@keyframes dg-o2 { 0%, 20% { opacity: 0; } 23%, 100% { opacity: 1; } }
+@keyframes dg-o3 { 0%, 40% { opacity: 0; } 43%, 100% { opacity: 1; } }
+@keyframes dg-o4 { 0%, 60% { opacity: 0; } 63%, 100% { opacity: 1; } }
+/* Order states: created → paid → shipped → delivered, then the forbidden cancel flashes. */
+@keyframes dg-st1 { 0%, 2% { opacity: 0; } 4%, 16% { opacity: 1; } 19%, 100% { opacity: 0; } }
+@keyframes dg-st2 { 0%, 19% { opacity: 0; } 21%, 33% { opacity: 1; } 36%, 100% { opacity: 0; } }
+@keyframes dg-st3 { 0%, 36% { opacity: 0; } 38%, 50% { opacity: 1; } 53%, 100% { opacity: 0; } }
+@keyframes dg-st4 { 0%, 53% { opacity: 0; } 55%, 67% { opacity: 1; } 70%, 100% { opacity: 0; } }
+@keyframes dg-inv { 0%, 70% { opacity: 0.2; } 75% { opacity: 1; } 80% { opacity: 0.3; } 85%, 100% { opacity: 1; } }
+/* Rebase: D′ and E′ travel from the old branch (from A) onto C. */
+@keyframes dg-move { 0%, 20% { transform: translate(-120px, 32px); opacity: 0.5; } 55%, 100% { transform: translate(0, 0); opacity: 1; } }
+@keyframes dg-link { 0%, 55% { opacity: 0; } 62%, 100% { opacity: 1; } }

@@ -87,6 +87,7 @@
                         "після деплою `record-deployment` фіксує, яка версія де працює;",
                         "webhook: новий контракт від споживача запускає верифікацію в CI провайдера."
                     ] },
+                    { diagram: "contract-flow" },
                     { code: "pact-broker can-i-deploy \\\n  --pacticipant web-shop \\\n  --version \"$GIT_SHA\" \\\n  --to-environment production" }
                 ]
             },
