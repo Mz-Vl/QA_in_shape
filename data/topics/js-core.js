@@ -52,7 +52,7 @@
                         "**об'єкти**: усе інше — об'єкти, масиви, функції, дати — передаються за посиланням;",
                         "`typeof null === 'object'` — історична помилка мови; `typeof []` теж `'object'` — масив перевіряють `Array.isArray`;",
                         "`NaN` — «не число» типу number; `NaN === NaN` — false, перевірка — `Number.isNaN`;",
-                        "числа — з плаваючою комою: `0.1 + 0.2 !== 0.3`; гроші рахують у копійках, а в тестах — `toBeCloseTo`."
+                        "числа — з плаваючою комою: `0.1 + 0.2 !== 0.3` (насправді виходить `0.30000000000000004`); гроші рахують у копійках, а в тестах — `toBeCloseTo`."
                     ] },
                     { code: "typeof 'a'        // 'string'\ntypeof undefined  // 'undefined'\ntypeof null       // 'object'  (!)\nArray.isArray([]) // true\nNumber.isNaN(Number('abc'))  // true" }
                 ]

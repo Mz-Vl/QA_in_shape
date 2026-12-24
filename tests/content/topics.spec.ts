@@ -164,6 +164,22 @@ const allAnalogies = readyTopics.flatMap(e => {
     return [t.simple?.analogy, ...sections].filter(isText).map(text => ({ topic: e.id, text: text as string }));
 });
 
+test('test design: the full decision table maps every combination to the rule that covers it', () => {
+    // The theory shows both tables so a reader can check the reduction; they must not drift apart.
+    const tables = topics['test-design'].intro.flatMap(s => s.blocks)
+        .filter((b): b is { table: TableBlock } => typeof b === 'object' && 'table' in b).map(b => b.table);
+    const full = tables.find(t => t.head.includes('Правило'))!;
+    const reduced = tables.find(t => t.head[0] === 'Умова / дія')!;
+    expect(full.rows.length, '2³ combinations').toBe(8);
+    const rule = (name: string) => reduced.rows.map(r => r[reduced.head.indexOf(name)]);
+    for (const [, promo, vip, sum, result, name] of full.rows) {
+        const [rPromo, rVip, rSum, rResult] = rule(name);
+        [[promo, rPromo], [vip, rVip], [sum, rSum]].forEach(([v, r]) =>
+            expect(r === '–' || r === v, `combination ${promo}/${vip}/${sum} does not fit ${name}`).toBe(true));
+        expect(result, `${name} result`).toBe(rResult);
+    }
+});
+
 test('every diagram is used by some theory section or reading', () => {
     // An unused picture is dead code that nobody looks at or keeps correct.
     const blocks = [...readyTopics.flatMap(e => (topics[e.id]?.intro || []).flatMap(s => s.blocks)), ...readings.flatMap(r => r.blocks)];
