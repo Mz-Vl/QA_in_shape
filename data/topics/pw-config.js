@@ -89,7 +89,7 @@
                 blocks: [
                     { simple: "Workers — як каси в супермаркеті: що більше відкрито, то швидше рухається черга. Але якщо всі покупці хочуть той самий останній товар (спільні дані), паралельність породжує сварки." },
                     { list: [
-                        "**Workers** — окремі процеси. За замовчуванням — половина ядер CPU; `workers: 4`, `'50%'` чи `--workers=1`.",
+                        "**Workers** — окремі процеси. За замовчуванням — половина ядер CPU (8 ядер → 4 workers); `workers: 4`, `'50%'` чи `--workers=1`.",
                         "За замовчуванням паралельно йдуть **файли**, а тести одного файлу — по черзі в одному воркері. `fullyParallel: true` — паралельно й тести всередині файлу.",
                         "**Retries**: впалий тест перезапускається в новому воркері. Пройшов на повторі — у звіті **flaky**, а не passed: це сигнал, а не успіх.",
                         "`test.describe.configure({ mode: 'serial' })` — тести групи по черзі; упав один — решта пропускаються, retry повторює всю групу. Крайній випадок: краще незалежні тести."
@@ -100,7 +100,7 @@
             {
                 title: "CI: шардинг, webServer, теги",
                 blocks: [
-                    "**Шардинг** ділить тести між машинами: `npx playwright test --shard=1/4` … `--shard=4/4`. Кожен шард пише `blob`-звіт, а `npx playwright merge-reports --reporter html ./all-blob-reports` зводить їх в один.",
+                    "**Шардинг** ділить тести між машинами: `npx playwright test --shard=1/4` … `--shard=4/4` (400 тестів на 4 машини — приблизно по 100 на кожну). Кожен шард пише `blob`-звіт, а `npx playwright merge-reports --reporter html ./all-blob-reports` зводить їх в один.",
                     { code: "webServer: {\n  command: 'npm run start',\n  url: 'http://localhost:3000',\n  reuseExistingServer: !process.env.CI,\n}," },
                     "`webServer` запускає застосунок перед тестами й чекає, поки `url` відповість. `reuseExistingServer` локально бере вже запущений сервер.",
                     "**Теги**: `test('checkout', { tag: '@smoke' }, async ({ page }) => ...)` і `--grep @smoke`; `--grep-invert @slow` — все, крім. `--last-failed` — перезапустити лише впалі."
