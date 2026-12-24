@@ -139,4 +139,22 @@ test.describe('check', () => {
         // Naming the missing values would hand over the answer, so only their count is shown.
         expect(res.notes).toEqual(['Зайве: 64.', 'Бракує значень: 2.']);
     });
+
+    test('list: values typed with spaces only are split at spaces', () => {
+        const task = { lang: 'list', accept: ['999.99, 1000', '999.99, 1000.00'] };
+        expect(check('999.99 1000', task).ok).toBe(true);
+        expect(check('  1000   999.99 ', task).ok).toBe(true);
+        // Still every value counts, and a wrong one is named on its own.
+        const res = check('999 1000', task);
+        expect(res.ok).toBe(false);
+        expect(res.notes).toEqual(['Зайве: 999.', 'Бракує значень: 1.']);
+    });
+
+    test('list: with multi-word values a space is part of a value, so commas are still needed', () => {
+        const task = { lang: 'list', accept: ['code, rubric, llm judge, human'] };
+        expect(check('code, rubric, llm judge, human', task).ok).toBe(true);
+        expect(check('code rubric llm judge human', task).ok).toBe(false);
+        // Mixed separators: once there is a comma, spaces stay inside values.
+        expect(check('17 18, 65 66', { lang: 'list', accept: ['17, 18, 65, 66'] }).ok).toBe(false);
+    });
 });

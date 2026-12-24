@@ -104,3 +104,12 @@ test.describe('list answers (test data, boundary values)', () => {
         await expect(practice.writeNotes).not.toContainText(values[values.length - 1]);
     });
 });
+
+test('a list answer says its format and accepts values separated by spaces', async ({ topic }) => {
+    // The exact case a user hit: "999.99 1000" without a comma was marked wrong.
+    await openWithQueue(topic, 'test-design', 'write', ['w-004']);
+    const practice = topic.practice('write');
+    await expect(practice.writeInput).toHaveAttribute('placeholder', /через кому/);
+    await practice.answerWrite('999.99 1000');
+    await expect(practice.writeFeedback).toHaveAttribute('data-result', 'correct');
+});

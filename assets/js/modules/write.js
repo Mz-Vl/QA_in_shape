@@ -57,7 +57,7 @@
                 <div data-ref="code">${codeHtml(item, null)}</div>
                 <form data-ref="form" class="flex flex-col sm:flex-row gap-2.5" autocomplete="off">
                     <input data-ref="input" data-testid="write-input" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"
-                        aria-label="Твоя відповідь" placeholder="Надрукуй сам…"
+                        aria-label="Твоя відповідь" placeholder="${item.lang === 'list' ? 'Значення через кому: 17, 18' : 'Надрукуй сам…'}"
                         class="flex-1 min-w-0 px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 font-mono text-base text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-sans focus:outline-none focus:border-emerald-500 disabled:opacity-70">
                     <div class="flex gap-2">
                         <button type="submit" data-ref="checkBtn" data-testid="write-check"
