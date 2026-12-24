@@ -65,7 +65,7 @@ test.describe('Diagrams', () => {
 
     test('test design: each technique section shows its picture or table', async ({ topic }) => {
         await topic.open('test-design');
-        for (const id of ['ep-age', 'bva-age', 'state-order']) {
+        for (const id of ['ep-age', 'bva-age', 'state-order', 'state-login']) {
             const where = diagramIn(id);
             await topic.theoryToggle(where.section).click();
             const fig = topic.diagram(id);
@@ -73,16 +73,28 @@ test.describe('Diagrams', () => {
             await expect(fig.getByRole('img')).toHaveAccessibleName(/.+/);
             await expect(fig.getByTestId('diagram-caption')).not.toBeEmpty();
         }
-        const tables = sectionsWith(b => typeof b === 'object' && 'table' in b).filter(w => w.topicId === 'test-design');
-        expect(tables.length).toBe(2); // decision table and pairwise
-        await topic.theoryToggle(tables[0].section).click();
+        const tableIn = (head: string) => sectionsWith(b => typeof b === 'object' && 'table' in b && b.table.head.includes(head))
+            .find(w => w.topicId === 'test-design')!.section;
+        const decision = tableIn('Правило');
+        await topic.theoryToggle(decision).click();
         // Step 1: all 2³ combinations, each mapped to its rule; step 2: the reduced table.
-        const [full, reduced] = [0, 1].map(i => topic.theoryPanel(tables[0].section).getByTestId('table-block').nth(i));
+        const [full, reduced] = [0, 1].map(i => topic.theoryPanel(decision).getByTestId('table-block').nth(i));
         await expect(full.getByRole('columnheader')).toHaveText(['#', 'Промокод', 'VIP', 'Сума ≥ 1000', 'Знижка', 'Правило']);
         await expect(full.getByRole('rowheader')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8']);
         await expect(reduced.getByRole('columnheader')).toHaveText(['Умова / дія', 'R1', 'R2', 'R3', 'R4']);
         await expect(reduced.getByRole('rowheader')).toHaveText(['Є промокод', 'VIP', 'Сума ≥ 1000', '→ Знижка']);
         await expect(reduced.locator('figcaption')).toContainText('4 + 1 + 1 + 2 = 8');
+
+        // State transitions: the state table lists every state × event, the coverage table the test paths.
+        const stateTable = tableIn('cancel');
+        await topic.theoryToggle(stateTable).click();
+        const states = topic.theoryPanel(stateTable).getByTestId('table-block');
+        await expect(states.getByRole('columnheader')).toHaveText(['Стан / подія', 'pay', 'ship', 'deliver', 'cancel']);
+        await expect(states.getByRole('rowheader')).toHaveText(['created', 'paid', 'shipped', 'delivered', 'cancelled']);
+        await expect(states.getByRole('cell', { name: '✕' })).toHaveCount(15);
+        const paths = tableIn('Шлях');
+        await topic.theoryToggle(paths).click();
+        await expect(topic.theoryPanel(paths).getByTestId('table-block').getByRole('rowheader')).toHaveText(['1', '2', '3']);
     });
 
     test('a wide table scrolls inside its frame instead of widening the page', async ({ topic, page }) => {

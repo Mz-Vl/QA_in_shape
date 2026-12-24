@@ -180,6 +180,50 @@ test('test design: the full decision table maps every combination to the rule th
     }
 });
 
+test('test design: the coverage paths walk only allowed transitions and cover all of them', () => {
+    // The state table is the source of truth; the path table must not claim a transition it does not have.
+    const tables = topics['test-design'].intro.flatMap(s => s.blocks)
+        .filter((b): b is { table: TableBlock } => typeof b === 'object' && 'table' in b).map(b => b.table);
+    const states = tables.find(t => t.head[0] === 'Стан / подія')!;
+    const paths = tables.find(t => t.head.includes('Шлях'))!;
+    const allowed = new Map<string, string>(); // "from>to" -> event
+    for (const [from, ...cells] of states.rows) {
+        cells.forEach((c, i) => { if (c !== '✕') allowed.set(`${from}>${c.replace('→', '').trim()}`, states.head[i + 1]); });
+    }
+    expect(allowed.size, 'allowed transitions').toBe(5);
+    const walked = new Set<string>();
+    for (const [n, path] of paths.rows) {
+        const steps = path.split('→').map(x => x.trim());
+        expect(steps[0], `path ${n} starts in created`).toBe('created');
+        for (let i = 1; i < steps.length; i++) {
+            const key = `${steps[i - 1]}>${steps[i]}`;
+            expect(allowed.has(key), `path ${n}: ${key} is not an allowed transition`).toBe(true);
+            walked.add(key);
+        }
+    }
+    expect([...allowed.keys()].filter(k => !walked.has(k)), 'transitions no path covers').toEqual([]);
+});
+
+test('test design: every pairwise table really covers every pair of values', () => {
+    // The theory invites the reader to check the pairs by eye, so the tables must be right.
+    const tables = topics['test-design'].intro.flatMap(s => s.blocks)
+        .filter((b): b is { table: TableBlock } => typeof b === 'object' && 'table' in b).map(b => b.table)
+        .filter(t => t.head[0] === 'Тест' && t.head.includes('Браузер'));
+    expect(tables.length, 'pairwise tables').toBe(2);
+    for (const t of tables) {
+        const params = t.head.slice(1).map((_, c) => [...new Set(t.rows.map(r => r[c + 1]))]);
+        for (let a = 0; a < params.length; a++) for (let b = a + 1; b < params.length; b++) {
+            for (const va of params[a]) for (const vb of params[b]) {
+                const n = t.rows.filter(r => r[a + 1] === va && r[b + 1] === vb).length;
+                expect(n, `${t.head[a + 1]} = ${va} with ${t.head[b + 1]} = ${vb}`).toBeGreaterThanOrEqual(1);
+            }
+        }
+        // Minimal: as many tests as value pairs of the two largest parameters.
+        const sizes = params.map(p => p.length).sort((x, y) => y - x);
+        expect(t.rows.length, 'a minimal set').toBe(sizes[0] * sizes[1]);
+    }
+});
+
 test('every diagram is used by some theory section or reading', () => {
     // An unused picture is dead code that nobody looks at or keeps correct.
     const blocks = [...readyTopics.flatMap(e => (topics[e.id]?.intro || []).flatMap(s => s.blocks)), ...readings.flatMap(r => r.blocks)];
