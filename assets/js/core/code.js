@@ -14,6 +14,8 @@
  * Languages: 'ts' | 'js' | 'sql' | 'bash' | 'http' | 'text' | 'list'.
  *   list — a set of values (test data, boundary values): items are separated by commas, semicolons
  *   or line breaks; order, letter case and spacing do not matter, but every value does.
+ *   Typed with spaces only ("999.99 1000"), the values are split at spaces too — unless the answer
+ *   has values of several words ("llm judge"), where a space can't tell where one value ends.
  *   ts/js/sql split code at punctuation, http at ':', ';' and ','; bash/text only at whitespace
  *   (in a shell, "-X POST" and "-XPOST" are different words).
  */
@@ -103,6 +105,18 @@
         return String(code ?? '').split(/[,;\n]/).map(s => s.trim().replace(/\s+/g, ' ').toLowerCase()).filter(Boolean);
     }
 
+    /**
+     * Items of a typed 'list' answer, read against one accepted answer: with no separator at all
+     * ("999.99 1000"), spaces separate the values, if every accepted value is a single word.
+     */
+    function typedItems(input, accepted) {
+        const text = String(input ?? '');
+        const singleWords = listItems(accepted).every(v => !v.includes(' '));
+        if (singleWords && !/[,;\n]/.test(text)) return text.trim().split(/\s+/).map(v => v.toLowerCase()).filter(Boolean);
+        return listItems(text);
+    }
+    const sameItems = (a, b) => a.length === b.length && [...a].sort().join('\u0000') === [...b].sort().join('\u0000');
+
     /** How many items of `a` are also in `b`, counting repeats (multiset intersection). */
     function overlap(a, b) {
         const left = [...b];
@@ -114,12 +128,13 @@
      * and the notes name the extra values but only count the missing ones (naming them gives the answer away).
      */
     function checkList(input, task, specific) {
-        const got = listItems(input);
         let closest = task.accept[0], best = -1;
         task.accept.forEach(a => {
+            const got = typedItems(input, a);
             const score = overlap(got, listItems(a)) - Math.abs(listItems(a).length - got.length) / 100;
             if (score > best) { closest = a; best = score; }
         });
+        const got = typedItems(input, closest);
         const left = listItems(closest);
         const marks = got.map((value, i) => {
             const at = left.indexOf(value);
@@ -194,7 +209,9 @@
     function check(input, task) {
         const lang = task.lang || 'text';
         const given = normalize(input, lang);
-        const exact = task.accept.find(a => normalize(a, lang) === given);
+        const exact = lang === 'list'
+            ? task.accept.find(a => sameItems(typedItems(input, a), listItems(a)))
+            : task.accept.find(a => normalize(a, lang) === given);
         if (exact !== undefined) return { ok: true, closest: exact, marks: [], notes: [] };
 
         const typed = String(input).trim();
